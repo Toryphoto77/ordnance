@@ -37,7 +37,7 @@ The full keep/delete list is in `legacy-catalog-audit.csv` (one row per entry); 
 
 ## What v4 does instead
 
-- Ships an empty verified catalog until each entry is re-sourced from a manufacturer, SAAMI/CIP or other licensable document.
+- Starts from a small, re-sourced set (one GLOCK 17 Gen5 entry in this build) and grows only from manufacturer, SAAMI/CIP or other licensable documents.
 - Rejects a seed record at import time when its `source_ids` are empty, unresolved, or point at a prohibited/unknown licence.
 - Stores facts plus provenance only; no manual tables are mirrored and no load data is reproduced without permission.
 
