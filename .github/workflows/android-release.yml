@@ -56,7 +56,7 @@ jobs:
           fi
           case "$TAG" in v*) ;; *) echo "::error::tag 必须以 v 开头：$TAG"; exit 1;; esac
           if [ "$TAG" != "v$VERSION" ]; then
-            echo "::error::tag $TAG 与 pubspec 版本 $VERSION 不一致，请先改 pubspec 与 lib/app_version.dart"
+            echo "::error::tag $TAG 与 pubspec 版本 $VERSION 不一致，请先改 pubspec 与 lib/src/core/app_info.dart"
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"

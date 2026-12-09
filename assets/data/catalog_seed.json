@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-10",
+  "notes": "Every record must resolve to a source in this file. Records without a source are rejected at import time and never enter the catalog.",
+  "sources": [
+    {
+      "id": "src-glock-g17-gen5",
+      "publisher": "GLOCK, Inc.",
+      "title": "GLOCK 17 Gen5 — Technical Data",
+      "edition": null,
+      "page": null,
+      "url": "https://us.glock.com/en/products/law-enforcement/pistols/g17-gen5",
+      "accessed_at": "2026-12-10",
+      "license_status": "link_only",
+      "checksum": null
+    }
+  ],
+  "catalog_guns": [
+    {
+      "id": "glock-g17-gen5",
+      "manufacturer": "GLOCK",
+      "model": "17 Gen5",
+      "category": "Pistol",
+      "cartridge": "9x19 mm",
+      "action": "Safe Action",
+      "barrel_length_mm": 114,
+      "overall_length_mm": 202,
+      "weight_g": 708,
+      "capacity": 17,
+      "country_of_origin": null,
+      "year_introduced": null,
+      "notes": "Standard Gen5 model. Manufacturer lists optional magazine capacities of 19, 24, 31 and 33 rounds. Weight is with an empty magazine.",
+      "source_ids": ["src-glock-g17-gen5"]
+    }
+  ],
+  "cartridges": [],
+  "bullets": [],
+  "powders": [],
+  "primers": [],
+  "cases": [],
+  "test_barrels": [],
+  "load_series": [],
+  "load_points": []
+}

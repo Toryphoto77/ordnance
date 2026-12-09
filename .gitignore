@@ -5,6 +5,7 @@ firearms-app-build/
 build/
 .dart_tool/
 .gradle/
+.flutter-plugins-dependencies
 
 # IDE
 *.iml
