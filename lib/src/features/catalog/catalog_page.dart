@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/db/database_provider.dart';
@@ -12,6 +13,8 @@ import '../../core/widgets/ord_empty_state.dart';
 import '../../core/widgets/ord_section_header.dart';
 import '../../core/widgets/ord_stat.dart';
 import '../../core/widgets/ord_status_chip.dart';
+
+final catalogSearchProvider = StateProvider<String>((ref) => '');
 
 class CatalogPage extends ConsumerWidget {
   const CatalogPage({super.key});
@@ -32,6 +35,13 @@ class CatalogPage extends ConsumerWidget {
             .watch(),
         builder: (context, gunSnapshot) {
           final guns = gunSnapshot.data ?? const <CatalogGun>[];
+          final query = ref.watch(catalogSearchProvider).trim().toLowerCase();
+          final displayedGuns = guns.where((gun) {
+            if (query.isEmpty) return true;
+            return '${gun.manufacturer} ${gun.model} ${gun.cartridge} ${gun.category} ${gun.action}'
+                .toLowerCase()
+                .contains(query);
+          }).toList();
           return StreamBuilder<List<SourceDocument>>(
             stream: (db.select(db.sourceDocuments)
                   ..orderBy([(t) => OrderingTerm(expression: t.publisher)]))
@@ -80,17 +90,27 @@ class CatalogPage extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: OrdSpace.lg),
+                  TextField(
+                    decoration: const InputDecoration(
+                      labelText: 'Search catalog',
+                      hintText: 'Manufacturer, model or cartridge',
+                      prefixIcon: Icon(Icons.search),
+                      filled: true,
+                    ),
+                    onChanged: (value) => ref.read(catalogSearchProvider.notifier).state = value,
+                  ),
                   const SizedBox(height: OrdSpace.xl),
                   const OrdSectionHeader(
                     title: 'Verified catalog',
                     caption: 'Manufacturer and standards documents only',
                   ),
-                  if (guns.isEmpty)
-                    const Padding(
+                  if (displayedGuns.isEmpty)
+                    Padding(
                       padding: EdgeInsets.only(top: OrdSpace.xl),
                       child: OrdEmptyState(
                         icon: Icons.menu_book_outlined,
-                        title: 'No verified entries yet',
+                        title: query.isEmpty ? 'No verified entries yet' : 'No matching verified entries',
                         body:
                             'An entry appears here only when its facts resolve '
                             'to a manufacturer, SAAMI or CIP document. '
@@ -99,7 +119,7 @@ class CatalogPage extends ConsumerWidget {
                       ),
                     )
                   else
-                    ...guns.map((gun) => _GunCard(gun: gun, units: units)),
+                    ...displayedGuns.map((gun) => _GunCard(gun: gun, units: units)),
                   if (sources.isNotEmpty) ...[
                     const SizedBox(height: OrdSpace.xl),
                     const OrdSectionHeader(
@@ -138,6 +158,7 @@ class _GunCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: OrdSpace.md),
       child: OrdCard(
+        onTap: () => context.push('/catalog/detail', extra: gun),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -175,7 +196,7 @@ class _GunCard extends StatelessWidget {
                   child: OrdStat(
                     label: 'Barrel',
                     value: gun.barrelLengthMm == null
-                        ? '—'
+                        ? ''
                         : Units.lengthFromMm(gun.barrelLengthMm!, units),
                   ),
                 ),
@@ -183,7 +204,7 @@ class _GunCard extends StatelessWidget {
                   child: OrdStat(
                     label: 'Overall',
                     value: gun.overallLengthMm == null
-                        ? '—'
+                        ? ''
                         : Units.lengthFromMm(gun.overallLengthMm!, units),
                   ),
                 ),
@@ -191,14 +212,14 @@ class _GunCard extends StatelessWidget {
                   child: OrdStat(
                     label: 'Weight',
                     value: gun.weightG == null
-                        ? '—'
+                        ? ''
                         : Units.weightFromG(gun.weightG!, units),
                   ),
                 ),
                 Expanded(
                   child: OrdStat(
                     label: 'Capacity',
-                    value: gun.capacity == null ? '—' : '${gun.capacity}',
+                    value: gun.capacity == null ? '' : '${gun.capacity}',
                   ),
                 ),
               ],

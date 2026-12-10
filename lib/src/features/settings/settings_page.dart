@@ -76,6 +76,18 @@ class SettingsPage extends ConsumerWidget {
                 _SeedReport(db: db),
                 const SizedBox(height: OrdSpace.md),
                 const _OfflineNote(),
+                const Divider(height: OrdSpace.xl),
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.backup_outlined, color: OrdColors.copper),
+                    title: const Text('Backup & export'),
+                    subtitle: const Text('Full JSON restore, five CSV files and PDF summary'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/settings/backup'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -151,21 +163,37 @@ class _DatabaseStats extends StatelessWidget {
           builder: (context, sourceSnapshot) {
             return Row(
               children: [
-                Expanded(
-                  child: OrdStat(
-                    label: 'Verified entries',
-                    value: '${gunSnapshot.data ?? 0}',
-                  ),
-                ),
-                Expanded(
-                  child: OrdStat(
-                    label: 'Source documents',
-                    value: '${sourceSnapshot.data ?? 0}',
-                  ),
-                ),
+                Expanded(child: OrdStat(label: 'Verified entries', value: '${gunSnapshot.data ?? 0}')),
+                Expanded(child: OrdStat(label: 'Source documents', value: '${sourceSnapshot.data ?? 0}')),
+                Expanded(child: _LocalCounts(db: db)),
               ],
             );
           },
+        );
+      },
+    );
+  }
+}
+
+class _LocalCounts extends StatelessWidget {
+  const _LocalCounts({required this.db});
+
+  final AppDatabase db;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<int>>(
+      future: Future.wait([
+        db.select(db.firearms).get().then((rows) => rows.length),
+        db.select(db.ammunitionLots).get().then((rows) => rows.length),
+        db.select(db.rangeSessions).get().then((rows) => rows.length),
+        db.select(db.userRecipes).get().then((rows) => rows.length),
+      ]),
+      builder: (context, snapshot) {
+        final counts = snapshot.data;
+        return OrdStat(
+          label: 'Local records',
+          value: counts == null ? '—' : '${counts.fold<int>(0, (sum, count) => sum + count)}',
         );
       },
     );

@@ -5547,6 +5547,21 @@ class $UserRecipesTable extends UserRecipes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _referenceSeriesIdMeta = const VerificationMeta(
+    'referenceSeriesId',
+  );
+  @override
+  late final GeneratedColumn<String> referenceSeriesId =
+      GeneratedColumn<String>(
+        'reference_series_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES load_series (id) ON DELETE SET NULL',
+        ),
+      );
   static const VerificationMeta _coalInMeta = const VerificationMeta('coalIn');
   @override
   late final GeneratedColumn<double> coalIn = GeneratedColumn<double>(
@@ -5641,6 +5656,7 @@ class $UserRecipesTable extends UserRecipes
     powderId,
     primerId,
     caseId,
+    referenceSeriesId,
     coalIn,
     chargeGr,
     sourceType,
@@ -5705,6 +5721,15 @@ class $UserRecipesTable extends UserRecipes
       context.handle(
         _caseIdMeta,
         caseId.isAcceptableOrUnknown(data['case_id']!, _caseIdMeta),
+      );
+    }
+    if (data.containsKey('reference_series_id')) {
+      context.handle(
+        _referenceSeriesIdMeta,
+        referenceSeriesId.isAcceptableOrUnknown(
+          data['reference_series_id']!,
+          _referenceSeriesIdMeta,
+        ),
       );
     }
     if (data.containsKey('coal_in')) {
@@ -5809,6 +5834,10 @@ class $UserRecipesTable extends UserRecipes
         DriftSqlType.string,
         data['${effectivePrefix}case_id'],
       ),
+      referenceSeriesId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference_series_id'],
+      ),
       coalIn: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}coal_in'],
@@ -5858,6 +5887,7 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
   final String? powderId;
   final String? primerId;
   final String? caseId;
+  final String? referenceSeriesId;
   final double? coalIn;
   final double chargeGr;
   final String sourceType;
@@ -5874,6 +5904,7 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
     this.powderId,
     this.primerId,
     this.caseId,
+    this.referenceSeriesId,
     this.coalIn,
     required this.chargeGr,
     required this.sourceType,
@@ -5900,6 +5931,9 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
     }
     if (!nullToAbsent || caseId != null) {
       map['case_id'] = Variable<String>(caseId);
+    }
+    if (!nullToAbsent || referenceSeriesId != null) {
+      map['reference_series_id'] = Variable<String>(referenceSeriesId);
     }
     if (!nullToAbsent || coalIn != null) {
       map['coal_in'] = Variable<double>(coalIn);
@@ -5931,6 +5965,9 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
       caseId: caseId == null && nullToAbsent
           ? const Value.absent()
           : Value(caseId),
+      referenceSeriesId: referenceSeriesId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referenceSeriesId),
       coalIn: coalIn == null && nullToAbsent
           ? const Value.absent()
           : Value(coalIn),
@@ -5957,6 +5994,9 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
       powderId: serializer.fromJson<String?>(json['powderId']),
       primerId: serializer.fromJson<String?>(json['primerId']),
       caseId: serializer.fromJson<String?>(json['caseId']),
+      referenceSeriesId: serializer.fromJson<String?>(
+        json['referenceSeriesId'],
+      ),
       coalIn: serializer.fromJson<double?>(json['coalIn']),
       chargeGr: serializer.fromJson<double>(json['chargeGr']),
       sourceType: serializer.fromJson<String>(json['sourceType']),
@@ -5980,6 +6020,7 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
       'powderId': serializer.toJson<String?>(powderId),
       'primerId': serializer.toJson<String?>(primerId),
       'caseId': serializer.toJson<String?>(caseId),
+      'referenceSeriesId': serializer.toJson<String?>(referenceSeriesId),
       'coalIn': serializer.toJson<double?>(coalIn),
       'chargeGr': serializer.toJson<double>(chargeGr),
       'sourceType': serializer.toJson<String>(sourceType),
@@ -5999,6 +6040,7 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
     Value<String?> powderId = const Value.absent(),
     Value<String?> primerId = const Value.absent(),
     Value<String?> caseId = const Value.absent(),
+    Value<String?> referenceSeriesId = const Value.absent(),
     Value<double?> coalIn = const Value.absent(),
     double? chargeGr,
     String? sourceType,
@@ -6015,6 +6057,9 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
     powderId: powderId.present ? powderId.value : this.powderId,
     primerId: primerId.present ? primerId.value : this.primerId,
     caseId: caseId.present ? caseId.value : this.caseId,
+    referenceSeriesId: referenceSeriesId.present
+        ? referenceSeriesId.value
+        : this.referenceSeriesId,
     coalIn: coalIn.present ? coalIn.value : this.coalIn,
     chargeGr: chargeGr ?? this.chargeGr,
     sourceType: sourceType ?? this.sourceType,
@@ -6033,6 +6078,9 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
       powderId: data.powderId.present ? data.powderId.value : this.powderId,
       primerId: data.primerId.present ? data.primerId.value : this.primerId,
       caseId: data.caseId.present ? data.caseId.value : this.caseId,
+      referenceSeriesId: data.referenceSeriesId.present
+          ? data.referenceSeriesId.value
+          : this.referenceSeriesId,
       coalIn: data.coalIn.present ? data.coalIn.value : this.coalIn,
       chargeGr: data.chargeGr.present ? data.chargeGr.value : this.chargeGr,
       sourceType: data.sourceType.present
@@ -6060,6 +6108,7 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
           ..write('powderId: $powderId, ')
           ..write('primerId: $primerId, ')
           ..write('caseId: $caseId, ')
+          ..write('referenceSeriesId: $referenceSeriesId, ')
           ..write('coalIn: $coalIn, ')
           ..write('chargeGr: $chargeGr, ')
           ..write('sourceType: $sourceType, ')
@@ -6081,6 +6130,7 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
     powderId,
     primerId,
     caseId,
+    referenceSeriesId,
     coalIn,
     chargeGr,
     sourceType,
@@ -6101,6 +6151,7 @@ class UserRecipe extends DataClass implements Insertable<UserRecipe> {
           other.powderId == this.powderId &&
           other.primerId == this.primerId &&
           other.caseId == this.caseId &&
+          other.referenceSeriesId == this.referenceSeriesId &&
           other.coalIn == this.coalIn &&
           other.chargeGr == this.chargeGr &&
           other.sourceType == this.sourceType &&
@@ -6119,6 +6170,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
   final Value<String?> powderId;
   final Value<String?> primerId;
   final Value<String?> caseId;
+  final Value<String?> referenceSeriesId;
   final Value<double?> coalIn;
   final Value<double> chargeGr;
   final Value<String> sourceType;
@@ -6136,6 +6188,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
     this.powderId = const Value.absent(),
     this.primerId = const Value.absent(),
     this.caseId = const Value.absent(),
+    this.referenceSeriesId = const Value.absent(),
     this.coalIn = const Value.absent(),
     this.chargeGr = const Value.absent(),
     this.sourceType = const Value.absent(),
@@ -6154,6 +6207,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
     this.powderId = const Value.absent(),
     this.primerId = const Value.absent(),
     this.caseId = const Value.absent(),
+    this.referenceSeriesId = const Value.absent(),
     this.coalIn = const Value.absent(),
     required double chargeGr,
     required String sourceType,
@@ -6181,6 +6235,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
     Expression<String>? powderId,
     Expression<String>? primerId,
     Expression<String>? caseId,
+    Expression<String>? referenceSeriesId,
     Expression<double>? coalIn,
     Expression<double>? chargeGr,
     Expression<String>? sourceType,
@@ -6199,6 +6254,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
       if (powderId != null) 'powder_id': powderId,
       if (primerId != null) 'primer_id': primerId,
       if (caseId != null) 'case_id': caseId,
+      if (referenceSeriesId != null) 'reference_series_id': referenceSeriesId,
       if (coalIn != null) 'coal_in': coalIn,
       if (chargeGr != null) 'charge_gr': chargeGr,
       if (sourceType != null) 'source_type': sourceType,
@@ -6219,6 +6275,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
     Value<String?>? powderId,
     Value<String?>? primerId,
     Value<String?>? caseId,
+    Value<String?>? referenceSeriesId,
     Value<double?>? coalIn,
     Value<double>? chargeGr,
     Value<String>? sourceType,
@@ -6237,6 +6294,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
       powderId: powderId ?? this.powderId,
       primerId: primerId ?? this.primerId,
       caseId: caseId ?? this.caseId,
+      referenceSeriesId: referenceSeriesId ?? this.referenceSeriesId,
       coalIn: coalIn ?? this.coalIn,
       chargeGr: chargeGr ?? this.chargeGr,
       sourceType: sourceType ?? this.sourceType,
@@ -6272,6 +6330,9 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
     }
     if (caseId.present) {
       map['case_id'] = Variable<String>(caseId.value);
+    }
+    if (referenceSeriesId.present) {
+      map['reference_series_id'] = Variable<String>(referenceSeriesId.value);
     }
     if (coalIn.present) {
       map['coal_in'] = Variable<double>(coalIn.value);
@@ -6313,6 +6374,7 @@ class UserRecipesCompanion extends UpdateCompanion<UserRecipe> {
           ..write('powderId: $powderId, ')
           ..write('primerId: $primerId, ')
           ..write('caseId: $caseId, ')
+          ..write('referenceSeriesId: $referenceSeriesId, ')
           ..write('coalIn: $coalIn, ')
           ..write('chargeGr: $chargeGr, ')
           ..write('sourceType: $sourceType, ')
@@ -7464,6 +7526,3352 @@ class AppMetaCompanion extends UpdateCompanion<AppMetaData> {
   }
 }
 
+class $FirearmsTable extends Firearms with TableInfo<$FirearmsTable, Firearm> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FirearmsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _manufacturerMeta = const VerificationMeta(
+    'manufacturer',
+  );
+  @override
+  late final GeneratedColumn<String> manufacturer = GeneratedColumn<String>(
+    'manufacturer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modelMeta = const VerificationMeta('model');
+  @override
+  late final GeneratedColumn<String> model = GeneratedColumn<String>(
+    'model',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chamberingMeta = const VerificationMeta(
+    'chambering',
+  );
+  @override
+  late final GeneratedColumn<String> chambering = GeneratedColumn<String>(
+    'chambering',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseRoundCountMeta = const VerificationMeta(
+    'baseRoundCount',
+  );
+  @override
+  late final GeneratedColumn<int> baseRoundCount = GeneratedColumn<int>(
+    'base_round_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _serialNumberMeta = const VerificationMeta(
+    'serialNumber',
+  );
+  @override
+  late final GeneratedColumn<String> serialNumber = GeneratedColumn<String>(
+    'serial_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _acquiredAtMeta = const VerificationMeta(
+    'acquiredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acquiredAt = GeneratedColumn<DateTime>(
+    'acquired_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _barrelLengthMmMeta = const VerificationMeta(
+    'barrelLengthMm',
+  );
+  @override
+  late final GeneratedColumn<double> barrelLengthMm = GeneratedColumn<double>(
+    'barrel_length_mm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _overallLengthMmMeta = const VerificationMeta(
+    'overallLengthMm',
+  );
+  @override
+  late final GeneratedColumn<double> overallLengthMm = GeneratedColumn<double>(
+    'overall_length_mm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weightGMeta = const VerificationMeta(
+    'weightG',
+  );
+  @override
+  late final GeneratedColumn<double> weightG = GeneratedColumn<double>(
+    'weight_g',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    manufacturer,
+    model,
+    chambering,
+    baseRoundCount,
+    serialNumber,
+    acquiredAt,
+    barrelLengthMm,
+    overallLengthMm,
+    weightG,
+    notes,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'firearms';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Firearm> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('manufacturer')) {
+      context.handle(
+        _manufacturerMeta,
+        manufacturer.isAcceptableOrUnknown(
+          data['manufacturer']!,
+          _manufacturerMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_manufacturerMeta);
+    }
+    if (data.containsKey('model')) {
+      context.handle(
+        _modelMeta,
+        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modelMeta);
+    }
+    if (data.containsKey('chambering')) {
+      context.handle(
+        _chamberingMeta,
+        chambering.isAcceptableOrUnknown(data['chambering']!, _chamberingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chamberingMeta);
+    }
+    if (data.containsKey('base_round_count')) {
+      context.handle(
+        _baseRoundCountMeta,
+        baseRoundCount.isAcceptableOrUnknown(
+          data['base_round_count']!,
+          _baseRoundCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('serial_number')) {
+      context.handle(
+        _serialNumberMeta,
+        serialNumber.isAcceptableOrUnknown(
+          data['serial_number']!,
+          _serialNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('acquired_at')) {
+      context.handle(
+        _acquiredAtMeta,
+        acquiredAt.isAcceptableOrUnknown(data['acquired_at']!, _acquiredAtMeta),
+      );
+    }
+    if (data.containsKey('barrel_length_mm')) {
+      context.handle(
+        _barrelLengthMmMeta,
+        barrelLengthMm.isAcceptableOrUnknown(
+          data['barrel_length_mm']!,
+          _barrelLengthMmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('overall_length_mm')) {
+      context.handle(
+        _overallLengthMmMeta,
+        overallLengthMm.isAcceptableOrUnknown(
+          data['overall_length_mm']!,
+          _overallLengthMmMeta,
+        ),
+      );
+    }
+    if (data.containsKey('weight_g')) {
+      context.handle(
+        _weightGMeta,
+        weightG.isAcceptableOrUnknown(data['weight_g']!, _weightGMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Firearm map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Firearm(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      manufacturer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manufacturer'],
+      )!,
+      model: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model'],
+      )!,
+      chambering: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chambering'],
+      )!,
+      baseRoundCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_round_count'],
+      )!,
+      serialNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}serial_number'],
+      ),
+      acquiredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}acquired_at'],
+      ),
+      barrelLengthMm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}barrel_length_mm'],
+      ),
+      overallLengthMm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}overall_length_mm'],
+      ),
+      weightG: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weight_g'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FirearmsTable createAlias(String alias) {
+    return $FirearmsTable(attachedDatabase, alias);
+  }
+}
+
+class Firearm extends DataClass implements Insertable<Firearm> {
+  final String id;
+  final String manufacturer;
+  final String model;
+  final String chambering;
+  final int baseRoundCount;
+  final String? serialNumber;
+  final DateTime? acquiredAt;
+  final double? barrelLengthMm;
+  final double? overallLengthMm;
+  final double? weightG;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const Firearm({
+    required this.id,
+    required this.manufacturer,
+    required this.model,
+    required this.chambering,
+    required this.baseRoundCount,
+    this.serialNumber,
+    this.acquiredAt,
+    this.barrelLengthMm,
+    this.overallLengthMm,
+    this.weightG,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['manufacturer'] = Variable<String>(manufacturer);
+    map['model'] = Variable<String>(model);
+    map['chambering'] = Variable<String>(chambering);
+    map['base_round_count'] = Variable<int>(baseRoundCount);
+    if (!nullToAbsent || serialNumber != null) {
+      map['serial_number'] = Variable<String>(serialNumber);
+    }
+    if (!nullToAbsent || acquiredAt != null) {
+      map['acquired_at'] = Variable<DateTime>(acquiredAt);
+    }
+    if (!nullToAbsent || barrelLengthMm != null) {
+      map['barrel_length_mm'] = Variable<double>(barrelLengthMm);
+    }
+    if (!nullToAbsent || overallLengthMm != null) {
+      map['overall_length_mm'] = Variable<double>(overallLengthMm);
+    }
+    if (!nullToAbsent || weightG != null) {
+      map['weight_g'] = Variable<double>(weightG);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  FirearmsCompanion toCompanion(bool nullToAbsent) {
+    return FirearmsCompanion(
+      id: Value(id),
+      manufacturer: Value(manufacturer),
+      model: Value(model),
+      chambering: Value(chambering),
+      baseRoundCount: Value(baseRoundCount),
+      serialNumber: serialNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serialNumber),
+      acquiredAt: acquiredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acquiredAt),
+      barrelLengthMm: barrelLengthMm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(barrelLengthMm),
+      overallLengthMm: overallLengthMm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(overallLengthMm),
+      weightG: weightG == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weightG),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Firearm.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Firearm(
+      id: serializer.fromJson<String>(json['id']),
+      manufacturer: serializer.fromJson<String>(json['manufacturer']),
+      model: serializer.fromJson<String>(json['model']),
+      chambering: serializer.fromJson<String>(json['chambering']),
+      baseRoundCount: serializer.fromJson<int>(json['baseRoundCount']),
+      serialNumber: serializer.fromJson<String?>(json['serialNumber']),
+      acquiredAt: serializer.fromJson<DateTime?>(json['acquiredAt']),
+      barrelLengthMm: serializer.fromJson<double?>(json['barrelLengthMm']),
+      overallLengthMm: serializer.fromJson<double?>(json['overallLengthMm']),
+      weightG: serializer.fromJson<double?>(json['weightG']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'manufacturer': serializer.toJson<String>(manufacturer),
+      'model': serializer.toJson<String>(model),
+      'chambering': serializer.toJson<String>(chambering),
+      'baseRoundCount': serializer.toJson<int>(baseRoundCount),
+      'serialNumber': serializer.toJson<String?>(serialNumber),
+      'acquiredAt': serializer.toJson<DateTime?>(acquiredAt),
+      'barrelLengthMm': serializer.toJson<double?>(barrelLengthMm),
+      'overallLengthMm': serializer.toJson<double?>(overallLengthMm),
+      'weightG': serializer.toJson<double?>(weightG),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  Firearm copyWith({
+    String? id,
+    String? manufacturer,
+    String? model,
+    String? chambering,
+    int? baseRoundCount,
+    Value<String?> serialNumber = const Value.absent(),
+    Value<DateTime?> acquiredAt = const Value.absent(),
+    Value<double?> barrelLengthMm = const Value.absent(),
+    Value<double?> overallLengthMm = const Value.absent(),
+    Value<double?> weightG = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => Firearm(
+    id: id ?? this.id,
+    manufacturer: manufacturer ?? this.manufacturer,
+    model: model ?? this.model,
+    chambering: chambering ?? this.chambering,
+    baseRoundCount: baseRoundCount ?? this.baseRoundCount,
+    serialNumber: serialNumber.present ? serialNumber.value : this.serialNumber,
+    acquiredAt: acquiredAt.present ? acquiredAt.value : this.acquiredAt,
+    barrelLengthMm: barrelLengthMm.present
+        ? barrelLengthMm.value
+        : this.barrelLengthMm,
+    overallLengthMm: overallLengthMm.present
+        ? overallLengthMm.value
+        : this.overallLengthMm,
+    weightG: weightG.present ? weightG.value : this.weightG,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Firearm copyWithCompanion(FirearmsCompanion data) {
+    return Firearm(
+      id: data.id.present ? data.id.value : this.id,
+      manufacturer: data.manufacturer.present
+          ? data.manufacturer.value
+          : this.manufacturer,
+      model: data.model.present ? data.model.value : this.model,
+      chambering: data.chambering.present
+          ? data.chambering.value
+          : this.chambering,
+      baseRoundCount: data.baseRoundCount.present
+          ? data.baseRoundCount.value
+          : this.baseRoundCount,
+      serialNumber: data.serialNumber.present
+          ? data.serialNumber.value
+          : this.serialNumber,
+      acquiredAt: data.acquiredAt.present
+          ? data.acquiredAt.value
+          : this.acquiredAt,
+      barrelLengthMm: data.barrelLengthMm.present
+          ? data.barrelLengthMm.value
+          : this.barrelLengthMm,
+      overallLengthMm: data.overallLengthMm.present
+          ? data.overallLengthMm.value
+          : this.overallLengthMm,
+      weightG: data.weightG.present ? data.weightG.value : this.weightG,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Firearm(')
+          ..write('id: $id, ')
+          ..write('manufacturer: $manufacturer, ')
+          ..write('model: $model, ')
+          ..write('chambering: $chambering, ')
+          ..write('baseRoundCount: $baseRoundCount, ')
+          ..write('serialNumber: $serialNumber, ')
+          ..write('acquiredAt: $acquiredAt, ')
+          ..write('barrelLengthMm: $barrelLengthMm, ')
+          ..write('overallLengthMm: $overallLengthMm, ')
+          ..write('weightG: $weightG, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    manufacturer,
+    model,
+    chambering,
+    baseRoundCount,
+    serialNumber,
+    acquiredAt,
+    barrelLengthMm,
+    overallLengthMm,
+    weightG,
+    notes,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Firearm &&
+          other.id == this.id &&
+          other.manufacturer == this.manufacturer &&
+          other.model == this.model &&
+          other.chambering == this.chambering &&
+          other.baseRoundCount == this.baseRoundCount &&
+          other.serialNumber == this.serialNumber &&
+          other.acquiredAt == this.acquiredAt &&
+          other.barrelLengthMm == this.barrelLengthMm &&
+          other.overallLengthMm == this.overallLengthMm &&
+          other.weightG == this.weightG &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class FirearmsCompanion extends UpdateCompanion<Firearm> {
+  final Value<String> id;
+  final Value<String> manufacturer;
+  final Value<String> model;
+  final Value<String> chambering;
+  final Value<int> baseRoundCount;
+  final Value<String?> serialNumber;
+  final Value<DateTime?> acquiredAt;
+  final Value<double?> barrelLengthMm;
+  final Value<double?> overallLengthMm;
+  final Value<double?> weightG;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const FirearmsCompanion({
+    this.id = const Value.absent(),
+    this.manufacturer = const Value.absent(),
+    this.model = const Value.absent(),
+    this.chambering = const Value.absent(),
+    this.baseRoundCount = const Value.absent(),
+    this.serialNumber = const Value.absent(),
+    this.acquiredAt = const Value.absent(),
+    this.barrelLengthMm = const Value.absent(),
+    this.overallLengthMm = const Value.absent(),
+    this.weightG = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FirearmsCompanion.insert({
+    required String id,
+    required String manufacturer,
+    required String model,
+    required String chambering,
+    this.baseRoundCount = const Value.absent(),
+    this.serialNumber = const Value.absent(),
+    this.acquiredAt = const Value.absent(),
+    this.barrelLengthMm = const Value.absent(),
+    this.overallLengthMm = const Value.absent(),
+    this.weightG = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       manufacturer = Value(manufacturer),
+       model = Value(model),
+       chambering = Value(chambering),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<Firearm> custom({
+    Expression<String>? id,
+    Expression<String>? manufacturer,
+    Expression<String>? model,
+    Expression<String>? chambering,
+    Expression<int>? baseRoundCount,
+    Expression<String>? serialNumber,
+    Expression<DateTime>? acquiredAt,
+    Expression<double>? barrelLengthMm,
+    Expression<double>? overallLengthMm,
+    Expression<double>? weightG,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (manufacturer != null) 'manufacturer': manufacturer,
+      if (model != null) 'model': model,
+      if (chambering != null) 'chambering': chambering,
+      if (baseRoundCount != null) 'base_round_count': baseRoundCount,
+      if (serialNumber != null) 'serial_number': serialNumber,
+      if (acquiredAt != null) 'acquired_at': acquiredAt,
+      if (barrelLengthMm != null) 'barrel_length_mm': barrelLengthMm,
+      if (overallLengthMm != null) 'overall_length_mm': overallLengthMm,
+      if (weightG != null) 'weight_g': weightG,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FirearmsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? manufacturer,
+    Value<String>? model,
+    Value<String>? chambering,
+    Value<int>? baseRoundCount,
+    Value<String?>? serialNumber,
+    Value<DateTime?>? acquiredAt,
+    Value<double?>? barrelLengthMm,
+    Value<double?>? overallLengthMm,
+    Value<double?>? weightG,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return FirearmsCompanion(
+      id: id ?? this.id,
+      manufacturer: manufacturer ?? this.manufacturer,
+      model: model ?? this.model,
+      chambering: chambering ?? this.chambering,
+      baseRoundCount: baseRoundCount ?? this.baseRoundCount,
+      serialNumber: serialNumber ?? this.serialNumber,
+      acquiredAt: acquiredAt ?? this.acquiredAt,
+      barrelLengthMm: barrelLengthMm ?? this.barrelLengthMm,
+      overallLengthMm: overallLengthMm ?? this.overallLengthMm,
+      weightG: weightG ?? this.weightG,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (manufacturer.present) {
+      map['manufacturer'] = Variable<String>(manufacturer.value);
+    }
+    if (model.present) {
+      map['model'] = Variable<String>(model.value);
+    }
+    if (chambering.present) {
+      map['chambering'] = Variable<String>(chambering.value);
+    }
+    if (baseRoundCount.present) {
+      map['base_round_count'] = Variable<int>(baseRoundCount.value);
+    }
+    if (serialNumber.present) {
+      map['serial_number'] = Variable<String>(serialNumber.value);
+    }
+    if (acquiredAt.present) {
+      map['acquired_at'] = Variable<DateTime>(acquiredAt.value);
+    }
+    if (barrelLengthMm.present) {
+      map['barrel_length_mm'] = Variable<double>(barrelLengthMm.value);
+    }
+    if (overallLengthMm.present) {
+      map['overall_length_mm'] = Variable<double>(overallLengthMm.value);
+    }
+    if (weightG.present) {
+      map['weight_g'] = Variable<double>(weightG.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FirearmsCompanion(')
+          ..write('id: $id, ')
+          ..write('manufacturer: $manufacturer, ')
+          ..write('model: $model, ')
+          ..write('chambering: $chambering, ')
+          ..write('baseRoundCount: $baseRoundCount, ')
+          ..write('serialNumber: $serialNumber, ')
+          ..write('acquiredAt: $acquiredAt, ')
+          ..write('barrelLengthMm: $barrelLengthMm, ')
+          ..write('overallLengthMm: $overallLengthMm, ')
+          ..write('weightG: $weightG, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FirearmAccessoriesTable extends FirearmAccessories
+    with TableInfo<$FirearmAccessoriesTable, FirearmAccessory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FirearmAccessoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firearmIdMeta = const VerificationMeta(
+    'firearmId',
+  );
+  @override
+  late final GeneratedColumn<String> firearmId = GeneratedColumn<String>(
+    'firearm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES firearms (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _installedAtMeta = const VerificationMeta(
+    'installedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> installedAt = GeneratedColumn<DateTime>(
+    'installed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    firearmId,
+    name,
+    category,
+    installedAt,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'firearm_accessories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FirearmAccessory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('firearm_id')) {
+      context.handle(
+        _firearmIdMeta,
+        firearmId.isAcceptableOrUnknown(data['firearm_id']!, _firearmIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_firearmIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('installed_at')) {
+      context.handle(
+        _installedAtMeta,
+        installedAt.isAcceptableOrUnknown(
+          data['installed_at']!,
+          _installedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FirearmAccessory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FirearmAccessory(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      firearmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}firearm_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      installedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}installed_at'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $FirearmAccessoriesTable createAlias(String alias) {
+    return $FirearmAccessoriesTable(attachedDatabase, alias);
+  }
+}
+
+class FirearmAccessory extends DataClass
+    implements Insertable<FirearmAccessory> {
+  final String id;
+  final String firearmId;
+  final String name;
+  final String category;
+  final DateTime? installedAt;
+  final String? notes;
+  const FirearmAccessory({
+    required this.id,
+    required this.firearmId,
+    required this.name,
+    required this.category,
+    this.installedAt,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['firearm_id'] = Variable<String>(firearmId);
+    map['name'] = Variable<String>(name);
+    map['category'] = Variable<String>(category);
+    if (!nullToAbsent || installedAt != null) {
+      map['installed_at'] = Variable<DateTime>(installedAt);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  FirearmAccessoriesCompanion toCompanion(bool nullToAbsent) {
+    return FirearmAccessoriesCompanion(
+      id: Value(id),
+      firearmId: Value(firearmId),
+      name: Value(name),
+      category: Value(category),
+      installedAt: installedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(installedAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory FirearmAccessory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FirearmAccessory(
+      id: serializer.fromJson<String>(json['id']),
+      firearmId: serializer.fromJson<String>(json['firearmId']),
+      name: serializer.fromJson<String>(json['name']),
+      category: serializer.fromJson<String>(json['category']),
+      installedAt: serializer.fromJson<DateTime?>(json['installedAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'firearmId': serializer.toJson<String>(firearmId),
+      'name': serializer.toJson<String>(name),
+      'category': serializer.toJson<String>(category),
+      'installedAt': serializer.toJson<DateTime?>(installedAt),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  FirearmAccessory copyWith({
+    String? id,
+    String? firearmId,
+    String? name,
+    String? category,
+    Value<DateTime?> installedAt = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => FirearmAccessory(
+    id: id ?? this.id,
+    firearmId: firearmId ?? this.firearmId,
+    name: name ?? this.name,
+    category: category ?? this.category,
+    installedAt: installedAt.present ? installedAt.value : this.installedAt,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  FirearmAccessory copyWithCompanion(FirearmAccessoriesCompanion data) {
+    return FirearmAccessory(
+      id: data.id.present ? data.id.value : this.id,
+      firearmId: data.firearmId.present ? data.firearmId.value : this.firearmId,
+      name: data.name.present ? data.name.value : this.name,
+      category: data.category.present ? data.category.value : this.category,
+      installedAt: data.installedAt.present
+          ? data.installedAt.value
+          : this.installedAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FirearmAccessory(')
+          ..write('id: $id, ')
+          ..write('firearmId: $firearmId, ')
+          ..write('name: $name, ')
+          ..write('category: $category, ')
+          ..write('installedAt: $installedAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, firearmId, name, category, installedAt, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FirearmAccessory &&
+          other.id == this.id &&
+          other.firearmId == this.firearmId &&
+          other.name == this.name &&
+          other.category == this.category &&
+          other.installedAt == this.installedAt &&
+          other.notes == this.notes);
+}
+
+class FirearmAccessoriesCompanion extends UpdateCompanion<FirearmAccessory> {
+  final Value<String> id;
+  final Value<String> firearmId;
+  final Value<String> name;
+  final Value<String> category;
+  final Value<DateTime?> installedAt;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const FirearmAccessoriesCompanion({
+    this.id = const Value.absent(),
+    this.firearmId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.category = const Value.absent(),
+    this.installedAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FirearmAccessoriesCompanion.insert({
+    required String id,
+    required String firearmId,
+    required String name,
+    required String category,
+    this.installedAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       firearmId = Value(firearmId),
+       name = Value(name),
+       category = Value(category);
+  static Insertable<FirearmAccessory> custom({
+    Expression<String>? id,
+    Expression<String>? firearmId,
+    Expression<String>? name,
+    Expression<String>? category,
+    Expression<DateTime>? installedAt,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (firearmId != null) 'firearm_id': firearmId,
+      if (name != null) 'name': name,
+      if (category != null) 'category': category,
+      if (installedAt != null) 'installed_at': installedAt,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FirearmAccessoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? firearmId,
+    Value<String>? name,
+    Value<String>? category,
+    Value<DateTime?>? installedAt,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return FirearmAccessoriesCompanion(
+      id: id ?? this.id,
+      firearmId: firearmId ?? this.firearmId,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      installedAt: installedAt ?? this.installedAt,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (firearmId.present) {
+      map['firearm_id'] = Variable<String>(firearmId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (installedAt.present) {
+      map['installed_at'] = Variable<DateTime>(installedAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FirearmAccessoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('firearmId: $firearmId, ')
+          ..write('name: $name, ')
+          ..write('category: $category, ')
+          ..write('installedAt: $installedAt, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MaintenanceRecordsTable extends MaintenanceRecords
+    with TableInfo<$MaintenanceRecordsTable, MaintenanceRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MaintenanceRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firearmIdMeta = const VerificationMeta(
+    'firearmId',
+  );
+  @override
+  late final GeneratedColumn<String> firearmId = GeneratedColumn<String>(
+    'firearm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES firearms (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _performedAtMeta = const VerificationMeta(
+    'performedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> performedAt = GeneratedColumn<DateTime>(
+    'performed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    firearmId,
+    performedAt,
+    kind,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'maintenance_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MaintenanceRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('firearm_id')) {
+      context.handle(
+        _firearmIdMeta,
+        firearmId.isAcceptableOrUnknown(data['firearm_id']!, _firearmIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_firearmIdMeta);
+    }
+    if (data.containsKey('performed_at')) {
+      context.handle(
+        _performedAtMeta,
+        performedAt.isAcceptableOrUnknown(
+          data['performed_at']!,
+          _performedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_performedAtMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MaintenanceRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MaintenanceRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      firearmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}firearm_id'],
+      )!,
+      performedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}performed_at'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $MaintenanceRecordsTable createAlias(String alias) {
+    return $MaintenanceRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class MaintenanceRecord extends DataClass
+    implements Insertable<MaintenanceRecord> {
+  final String id;
+  final String firearmId;
+  final DateTime performedAt;
+  final String kind;
+  final String? notes;
+  const MaintenanceRecord({
+    required this.id,
+    required this.firearmId,
+    required this.performedAt,
+    required this.kind,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['firearm_id'] = Variable<String>(firearmId);
+    map['performed_at'] = Variable<DateTime>(performedAt);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  MaintenanceRecordsCompanion toCompanion(bool nullToAbsent) {
+    return MaintenanceRecordsCompanion(
+      id: Value(id),
+      firearmId: Value(firearmId),
+      performedAt: Value(performedAt),
+      kind: Value(kind),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory MaintenanceRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MaintenanceRecord(
+      id: serializer.fromJson<String>(json['id']),
+      firearmId: serializer.fromJson<String>(json['firearmId']),
+      performedAt: serializer.fromJson<DateTime>(json['performedAt']),
+      kind: serializer.fromJson<String>(json['kind']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'firearmId': serializer.toJson<String>(firearmId),
+      'performedAt': serializer.toJson<DateTime>(performedAt),
+      'kind': serializer.toJson<String>(kind),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  MaintenanceRecord copyWith({
+    String? id,
+    String? firearmId,
+    DateTime? performedAt,
+    String? kind,
+    Value<String?> notes = const Value.absent(),
+  }) => MaintenanceRecord(
+    id: id ?? this.id,
+    firearmId: firearmId ?? this.firearmId,
+    performedAt: performedAt ?? this.performedAt,
+    kind: kind ?? this.kind,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  MaintenanceRecord copyWithCompanion(MaintenanceRecordsCompanion data) {
+    return MaintenanceRecord(
+      id: data.id.present ? data.id.value : this.id,
+      firearmId: data.firearmId.present ? data.firearmId.value : this.firearmId,
+      performedAt: data.performedAt.present
+          ? data.performedAt.value
+          : this.performedAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceRecord(')
+          ..write('id: $id, ')
+          ..write('firearmId: $firearmId, ')
+          ..write('performedAt: $performedAt, ')
+          ..write('kind: $kind, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, firearmId, performedAt, kind, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MaintenanceRecord &&
+          other.id == this.id &&
+          other.firearmId == this.firearmId &&
+          other.performedAt == this.performedAt &&
+          other.kind == this.kind &&
+          other.notes == this.notes);
+}
+
+class MaintenanceRecordsCompanion extends UpdateCompanion<MaintenanceRecord> {
+  final Value<String> id;
+  final Value<String> firearmId;
+  final Value<DateTime> performedAt;
+  final Value<String> kind;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const MaintenanceRecordsCompanion({
+    this.id = const Value.absent(),
+    this.firearmId = const Value.absent(),
+    this.performedAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MaintenanceRecordsCompanion.insert({
+    required String id,
+    required String firearmId,
+    required DateTime performedAt,
+    required String kind,
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       firearmId = Value(firearmId),
+       performedAt = Value(performedAt),
+       kind = Value(kind);
+  static Insertable<MaintenanceRecord> custom({
+    Expression<String>? id,
+    Expression<String>? firearmId,
+    Expression<DateTime>? performedAt,
+    Expression<String>? kind,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (firearmId != null) 'firearm_id': firearmId,
+      if (performedAt != null) 'performed_at': performedAt,
+      if (kind != null) 'kind': kind,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MaintenanceRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? firearmId,
+    Value<DateTime>? performedAt,
+    Value<String>? kind,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return MaintenanceRecordsCompanion(
+      id: id ?? this.id,
+      firearmId: firearmId ?? this.firearmId,
+      performedAt: performedAt ?? this.performedAt,
+      kind: kind ?? this.kind,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (firearmId.present) {
+      map['firearm_id'] = Variable<String>(firearmId.value);
+    }
+    if (performedAt.present) {
+      map['performed_at'] = Variable<DateTime>(performedAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MaintenanceRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('firearmId: $firearmId, ')
+          ..write('performedAt: $performedAt, ')
+          ..write('kind: $kind, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AmmunitionLotsTable extends AmmunitionLots
+    with TableInfo<$AmmunitionLotsTable, AmmunitionLot> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AmmunitionLotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cartridgeMeta = const VerificationMeta(
+    'cartridge',
+  );
+  @override
+  late final GeneratedColumn<String> cartridge = GeneratedColumn<String>(
+    'cartridge',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _manufacturerMeta = const VerificationMeta(
+    'manufacturer',
+  );
+  @override
+  late final GeneratedColumn<String> manufacturer = GeneratedColumn<String>(
+    'manufacturer',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productMeta = const VerificationMeta(
+    'product',
+  );
+  @override
+  late final GeneratedColumn<String> product = GeneratedColumn<String>(
+    'product',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lotNumberMeta = const VerificationMeta(
+    'lotNumber',
+  );
+  @override
+  late final GeneratedColumn<String> lotNumber = GeneratedColumn<String>(
+    'lot_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
+  @override
+  late final GeneratedColumn<int> quantity = GeneratedColumn<int>(
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _acquiredAtMeta = const VerificationMeta(
+    'acquiredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acquiredAt = GeneratedColumn<DateTime>(
+    'acquired_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    cartridge,
+    manufacturer,
+    product,
+    lotNumber,
+    quantity,
+    acquiredAt,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ammunition_lots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AmmunitionLot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('cartridge')) {
+      context.handle(
+        _cartridgeMeta,
+        cartridge.isAcceptableOrUnknown(data['cartridge']!, _cartridgeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cartridgeMeta);
+    }
+    if (data.containsKey('manufacturer')) {
+      context.handle(
+        _manufacturerMeta,
+        manufacturer.isAcceptableOrUnknown(
+          data['manufacturer']!,
+          _manufacturerMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_manufacturerMeta);
+    }
+    if (data.containsKey('product')) {
+      context.handle(
+        _productMeta,
+        product.isAcceptableOrUnknown(data['product']!, _productMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productMeta);
+    }
+    if (data.containsKey('lot_number')) {
+      context.handle(
+        _lotNumberMeta,
+        lotNumber.isAcceptableOrUnknown(data['lot_number']!, _lotNumberMeta),
+      );
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMeta);
+    }
+    if (data.containsKey('acquired_at')) {
+      context.handle(
+        _acquiredAtMeta,
+        acquiredAt.isAcceptableOrUnknown(data['acquired_at']!, _acquiredAtMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AmmunitionLot map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AmmunitionLot(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      cartridge: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cartridge'],
+      )!,
+      manufacturer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}manufacturer'],
+      )!,
+      product: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product'],
+      )!,
+      lotNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lot_number'],
+      ),
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quantity'],
+      )!,
+      acquiredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}acquired_at'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $AmmunitionLotsTable createAlias(String alias) {
+    return $AmmunitionLotsTable(attachedDatabase, alias);
+  }
+}
+
+class AmmunitionLot extends DataClass implements Insertable<AmmunitionLot> {
+  final String id;
+  final String cartridge;
+  final String manufacturer;
+  final String product;
+  final String? lotNumber;
+  final int quantity;
+  final DateTime? acquiredAt;
+  final String? notes;
+  const AmmunitionLot({
+    required this.id,
+    required this.cartridge,
+    required this.manufacturer,
+    required this.product,
+    this.lotNumber,
+    required this.quantity,
+    this.acquiredAt,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['cartridge'] = Variable<String>(cartridge);
+    map['manufacturer'] = Variable<String>(manufacturer);
+    map['product'] = Variable<String>(product);
+    if (!nullToAbsent || lotNumber != null) {
+      map['lot_number'] = Variable<String>(lotNumber);
+    }
+    map['quantity'] = Variable<int>(quantity);
+    if (!nullToAbsent || acquiredAt != null) {
+      map['acquired_at'] = Variable<DateTime>(acquiredAt);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  AmmunitionLotsCompanion toCompanion(bool nullToAbsent) {
+    return AmmunitionLotsCompanion(
+      id: Value(id),
+      cartridge: Value(cartridge),
+      manufacturer: Value(manufacturer),
+      product: Value(product),
+      lotNumber: lotNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lotNumber),
+      quantity: Value(quantity),
+      acquiredAt: acquiredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acquiredAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory AmmunitionLot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AmmunitionLot(
+      id: serializer.fromJson<String>(json['id']),
+      cartridge: serializer.fromJson<String>(json['cartridge']),
+      manufacturer: serializer.fromJson<String>(json['manufacturer']),
+      product: serializer.fromJson<String>(json['product']),
+      lotNumber: serializer.fromJson<String?>(json['lotNumber']),
+      quantity: serializer.fromJson<int>(json['quantity']),
+      acquiredAt: serializer.fromJson<DateTime?>(json['acquiredAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'cartridge': serializer.toJson<String>(cartridge),
+      'manufacturer': serializer.toJson<String>(manufacturer),
+      'product': serializer.toJson<String>(product),
+      'lotNumber': serializer.toJson<String?>(lotNumber),
+      'quantity': serializer.toJson<int>(quantity),
+      'acquiredAt': serializer.toJson<DateTime?>(acquiredAt),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  AmmunitionLot copyWith({
+    String? id,
+    String? cartridge,
+    String? manufacturer,
+    String? product,
+    Value<String?> lotNumber = const Value.absent(),
+    int? quantity,
+    Value<DateTime?> acquiredAt = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => AmmunitionLot(
+    id: id ?? this.id,
+    cartridge: cartridge ?? this.cartridge,
+    manufacturer: manufacturer ?? this.manufacturer,
+    product: product ?? this.product,
+    lotNumber: lotNumber.present ? lotNumber.value : this.lotNumber,
+    quantity: quantity ?? this.quantity,
+    acquiredAt: acquiredAt.present ? acquiredAt.value : this.acquiredAt,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  AmmunitionLot copyWithCompanion(AmmunitionLotsCompanion data) {
+    return AmmunitionLot(
+      id: data.id.present ? data.id.value : this.id,
+      cartridge: data.cartridge.present ? data.cartridge.value : this.cartridge,
+      manufacturer: data.manufacturer.present
+          ? data.manufacturer.value
+          : this.manufacturer,
+      product: data.product.present ? data.product.value : this.product,
+      lotNumber: data.lotNumber.present ? data.lotNumber.value : this.lotNumber,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      acquiredAt: data.acquiredAt.present
+          ? data.acquiredAt.value
+          : this.acquiredAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AmmunitionLot(')
+          ..write('id: $id, ')
+          ..write('cartridge: $cartridge, ')
+          ..write('manufacturer: $manufacturer, ')
+          ..write('product: $product, ')
+          ..write('lotNumber: $lotNumber, ')
+          ..write('quantity: $quantity, ')
+          ..write('acquiredAt: $acquiredAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    cartridge,
+    manufacturer,
+    product,
+    lotNumber,
+    quantity,
+    acquiredAt,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AmmunitionLot &&
+          other.id == this.id &&
+          other.cartridge == this.cartridge &&
+          other.manufacturer == this.manufacturer &&
+          other.product == this.product &&
+          other.lotNumber == this.lotNumber &&
+          other.quantity == this.quantity &&
+          other.acquiredAt == this.acquiredAt &&
+          other.notes == this.notes);
+}
+
+class AmmunitionLotsCompanion extends UpdateCompanion<AmmunitionLot> {
+  final Value<String> id;
+  final Value<String> cartridge;
+  final Value<String> manufacturer;
+  final Value<String> product;
+  final Value<String?> lotNumber;
+  final Value<int> quantity;
+  final Value<DateTime?> acquiredAt;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const AmmunitionLotsCompanion({
+    this.id = const Value.absent(),
+    this.cartridge = const Value.absent(),
+    this.manufacturer = const Value.absent(),
+    this.product = const Value.absent(),
+    this.lotNumber = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.acquiredAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AmmunitionLotsCompanion.insert({
+    required String id,
+    required String cartridge,
+    required String manufacturer,
+    required String product,
+    this.lotNumber = const Value.absent(),
+    required int quantity,
+    this.acquiredAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       cartridge = Value(cartridge),
+       manufacturer = Value(manufacturer),
+       product = Value(product),
+       quantity = Value(quantity);
+  static Insertable<AmmunitionLot> custom({
+    Expression<String>? id,
+    Expression<String>? cartridge,
+    Expression<String>? manufacturer,
+    Expression<String>? product,
+    Expression<String>? lotNumber,
+    Expression<int>? quantity,
+    Expression<DateTime>? acquiredAt,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (cartridge != null) 'cartridge': cartridge,
+      if (manufacturer != null) 'manufacturer': manufacturer,
+      if (product != null) 'product': product,
+      if (lotNumber != null) 'lot_number': lotNumber,
+      if (quantity != null) 'quantity': quantity,
+      if (acquiredAt != null) 'acquired_at': acquiredAt,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AmmunitionLotsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? cartridge,
+    Value<String>? manufacturer,
+    Value<String>? product,
+    Value<String?>? lotNumber,
+    Value<int>? quantity,
+    Value<DateTime?>? acquiredAt,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return AmmunitionLotsCompanion(
+      id: id ?? this.id,
+      cartridge: cartridge ?? this.cartridge,
+      manufacturer: manufacturer ?? this.manufacturer,
+      product: product ?? this.product,
+      lotNumber: lotNumber ?? this.lotNumber,
+      quantity: quantity ?? this.quantity,
+      acquiredAt: acquiredAt ?? this.acquiredAt,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (cartridge.present) {
+      map['cartridge'] = Variable<String>(cartridge.value);
+    }
+    if (manufacturer.present) {
+      map['manufacturer'] = Variable<String>(manufacturer.value);
+    }
+    if (product.present) {
+      map['product'] = Variable<String>(product.value);
+    }
+    if (lotNumber.present) {
+      map['lot_number'] = Variable<String>(lotNumber.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<int>(quantity.value);
+    }
+    if (acquiredAt.present) {
+      map['acquired_at'] = Variable<DateTime>(acquiredAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AmmunitionLotsCompanion(')
+          ..write('id: $id, ')
+          ..write('cartridge: $cartridge, ')
+          ..write('manufacturer: $manufacturer, ')
+          ..write('product: $product, ')
+          ..write('lotNumber: $lotNumber, ')
+          ..write('quantity: $quantity, ')
+          ..write('acquiredAt: $acquiredAt, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RangeSessionsTable extends RangeSessions
+    with TableInfo<$RangeSessionsTable, RangeSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RangeSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> occurredAt = GeneratedColumn<DateTime>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firearmIdMeta = const VerificationMeta(
+    'firearmId',
+  );
+  @override
+  late final GeneratedColumn<String> firearmId = GeneratedColumn<String>(
+    'firearm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES firearms (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _ammunitionLotIdMeta = const VerificationMeta(
+    'ammunitionLotId',
+  );
+  @override
+  late final GeneratedColumn<String> ammunitionLotId = GeneratedColumn<String>(
+    'ammunition_lot_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES ammunition_lots (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _userRecipeIdMeta = const VerificationMeta(
+    'userRecipeId',
+  );
+  @override
+  late final GeneratedColumn<String> userRecipeId = GeneratedColumn<String>(
+    'user_recipe_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES user_recipes (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _distanceMMeta = const VerificationMeta(
+    'distanceM',
+  );
+  @override
+  late final GeneratedColumn<double> distanceM = GeneratedColumn<double>(
+    'distance_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conditionsMeta = const VerificationMeta(
+    'conditions',
+  );
+  @override
+  late final GeneratedColumn<String> conditions = GeneratedColumn<String>(
+    'conditions',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _roundsMeta = const VerificationMeta('rounds');
+  @override
+  late final GeneratedColumn<int> rounds = GeneratedColumn<int>(
+    'rounds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _observedMoaCorrectionMeta =
+      const VerificationMeta('observedMoaCorrection');
+  @override
+  late final GeneratedColumn<double> observedMoaCorrection =
+      GeneratedColumn<double>(
+        'observed_moa_correction',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurredAt,
+    firearmId,
+    ammunitionLotId,
+    userRecipeId,
+    distanceM,
+    conditions,
+    rounds,
+    observedMoaCorrection,
+    notes,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'range_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RangeSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('firearm_id')) {
+      context.handle(
+        _firearmIdMeta,
+        firearmId.isAcceptableOrUnknown(data['firearm_id']!, _firearmIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_firearmIdMeta);
+    }
+    if (data.containsKey('ammunition_lot_id')) {
+      context.handle(
+        _ammunitionLotIdMeta,
+        ammunitionLotId.isAcceptableOrUnknown(
+          data['ammunition_lot_id']!,
+          _ammunitionLotIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_recipe_id')) {
+      context.handle(
+        _userRecipeIdMeta,
+        userRecipeId.isAcceptableOrUnknown(
+          data['user_recipe_id']!,
+          _userRecipeIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('distance_m')) {
+      context.handle(
+        _distanceMMeta,
+        distanceM.isAcceptableOrUnknown(data['distance_m']!, _distanceMMeta),
+      );
+    }
+    if (data.containsKey('conditions')) {
+      context.handle(
+        _conditionsMeta,
+        conditions.isAcceptableOrUnknown(data['conditions']!, _conditionsMeta),
+      );
+    }
+    if (data.containsKey('rounds')) {
+      context.handle(
+        _roundsMeta,
+        rounds.isAcceptableOrUnknown(data['rounds']!, _roundsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roundsMeta);
+    }
+    if (data.containsKey('observed_moa_correction')) {
+      context.handle(
+        _observedMoaCorrectionMeta,
+        observedMoaCorrection.isAcceptableOrUnknown(
+          data['observed_moa_correction']!,
+          _observedMoaCorrectionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RangeSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RangeSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      firearmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}firearm_id'],
+      )!,
+      ammunitionLotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ammunition_lot_id'],
+      ),
+      userRecipeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_recipe_id'],
+      ),
+      distanceM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}distance_m'],
+      ),
+      conditions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conditions'],
+      ),
+      rounds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rounds'],
+      )!,
+      observedMoaCorrection: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}observed_moa_correction'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RangeSessionsTable createAlias(String alias) {
+    return $RangeSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class RangeSession extends DataClass implements Insertable<RangeSession> {
+  final String id;
+  final DateTime occurredAt;
+  final String firearmId;
+  final String? ammunitionLotId;
+  final String? userRecipeId;
+  final double? distanceM;
+  final String? conditions;
+  final int rounds;
+  final double? observedMoaCorrection;
+  final String? notes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const RangeSession({
+    required this.id,
+    required this.occurredAt,
+    required this.firearmId,
+    this.ammunitionLotId,
+    this.userRecipeId,
+    this.distanceM,
+    this.conditions,
+    required this.rounds,
+    this.observedMoaCorrection,
+    this.notes,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['firearm_id'] = Variable<String>(firearmId);
+    if (!nullToAbsent || ammunitionLotId != null) {
+      map['ammunition_lot_id'] = Variable<String>(ammunitionLotId);
+    }
+    if (!nullToAbsent || userRecipeId != null) {
+      map['user_recipe_id'] = Variable<String>(userRecipeId);
+    }
+    if (!nullToAbsent || distanceM != null) {
+      map['distance_m'] = Variable<double>(distanceM);
+    }
+    if (!nullToAbsent || conditions != null) {
+      map['conditions'] = Variable<String>(conditions);
+    }
+    map['rounds'] = Variable<int>(rounds);
+    if (!nullToAbsent || observedMoaCorrection != null) {
+      map['observed_moa_correction'] = Variable<double>(observedMoaCorrection);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  RangeSessionsCompanion toCompanion(bool nullToAbsent) {
+    return RangeSessionsCompanion(
+      id: Value(id),
+      occurredAt: Value(occurredAt),
+      firearmId: Value(firearmId),
+      ammunitionLotId: ammunitionLotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ammunitionLotId),
+      userRecipeId: userRecipeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userRecipeId),
+      distanceM: distanceM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(distanceM),
+      conditions: conditions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conditions),
+      rounds: Value(rounds),
+      observedMoaCorrection: observedMoaCorrection == null && nullToAbsent
+          ? const Value.absent()
+          : Value(observedMoaCorrection),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory RangeSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RangeSession(
+      id: serializer.fromJson<String>(json['id']),
+      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      firearmId: serializer.fromJson<String>(json['firearmId']),
+      ammunitionLotId: serializer.fromJson<String?>(json['ammunitionLotId']),
+      userRecipeId: serializer.fromJson<String?>(json['userRecipeId']),
+      distanceM: serializer.fromJson<double?>(json['distanceM']),
+      conditions: serializer.fromJson<String?>(json['conditions']),
+      rounds: serializer.fromJson<int>(json['rounds']),
+      observedMoaCorrection: serializer.fromJson<double?>(
+        json['observedMoaCorrection'],
+      ),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'firearmId': serializer.toJson<String>(firearmId),
+      'ammunitionLotId': serializer.toJson<String?>(ammunitionLotId),
+      'userRecipeId': serializer.toJson<String?>(userRecipeId),
+      'distanceM': serializer.toJson<double?>(distanceM),
+      'conditions': serializer.toJson<String?>(conditions),
+      'rounds': serializer.toJson<int>(rounds),
+      'observedMoaCorrection': serializer.toJson<double?>(
+        observedMoaCorrection,
+      ),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  RangeSession copyWith({
+    String? id,
+    DateTime? occurredAt,
+    String? firearmId,
+    Value<String?> ammunitionLotId = const Value.absent(),
+    Value<String?> userRecipeId = const Value.absent(),
+    Value<double?> distanceM = const Value.absent(),
+    Value<String?> conditions = const Value.absent(),
+    int? rounds,
+    Value<double?> observedMoaCorrection = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => RangeSession(
+    id: id ?? this.id,
+    occurredAt: occurredAt ?? this.occurredAt,
+    firearmId: firearmId ?? this.firearmId,
+    ammunitionLotId: ammunitionLotId.present
+        ? ammunitionLotId.value
+        : this.ammunitionLotId,
+    userRecipeId: userRecipeId.present ? userRecipeId.value : this.userRecipeId,
+    distanceM: distanceM.present ? distanceM.value : this.distanceM,
+    conditions: conditions.present ? conditions.value : this.conditions,
+    rounds: rounds ?? this.rounds,
+    observedMoaCorrection: observedMoaCorrection.present
+        ? observedMoaCorrection.value
+        : this.observedMoaCorrection,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  RangeSession copyWithCompanion(RangeSessionsCompanion data) {
+    return RangeSession(
+      id: data.id.present ? data.id.value : this.id,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      firearmId: data.firearmId.present ? data.firearmId.value : this.firearmId,
+      ammunitionLotId: data.ammunitionLotId.present
+          ? data.ammunitionLotId.value
+          : this.ammunitionLotId,
+      userRecipeId: data.userRecipeId.present
+          ? data.userRecipeId.value
+          : this.userRecipeId,
+      distanceM: data.distanceM.present ? data.distanceM.value : this.distanceM,
+      conditions: data.conditions.present
+          ? data.conditions.value
+          : this.conditions,
+      rounds: data.rounds.present ? data.rounds.value : this.rounds,
+      observedMoaCorrection: data.observedMoaCorrection.present
+          ? data.observedMoaCorrection.value
+          : this.observedMoaCorrection,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RangeSession(')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('firearmId: $firearmId, ')
+          ..write('ammunitionLotId: $ammunitionLotId, ')
+          ..write('userRecipeId: $userRecipeId, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('conditions: $conditions, ')
+          ..write('rounds: $rounds, ')
+          ..write('observedMoaCorrection: $observedMoaCorrection, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurredAt,
+    firearmId,
+    ammunitionLotId,
+    userRecipeId,
+    distanceM,
+    conditions,
+    rounds,
+    observedMoaCorrection,
+    notes,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RangeSession &&
+          other.id == this.id &&
+          other.occurredAt == this.occurredAt &&
+          other.firearmId == this.firearmId &&
+          other.ammunitionLotId == this.ammunitionLotId &&
+          other.userRecipeId == this.userRecipeId &&
+          other.distanceM == this.distanceM &&
+          other.conditions == this.conditions &&
+          other.rounds == this.rounds &&
+          other.observedMoaCorrection == this.observedMoaCorrection &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class RangeSessionsCompanion extends UpdateCompanion<RangeSession> {
+  final Value<String> id;
+  final Value<DateTime> occurredAt;
+  final Value<String> firearmId;
+  final Value<String?> ammunitionLotId;
+  final Value<String?> userRecipeId;
+  final Value<double?> distanceM;
+  final Value<String?> conditions;
+  final Value<int> rounds;
+  final Value<double?> observedMoaCorrection;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const RangeSessionsCompanion({
+    this.id = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.firearmId = const Value.absent(),
+    this.ammunitionLotId = const Value.absent(),
+    this.userRecipeId = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.conditions = const Value.absent(),
+    this.rounds = const Value.absent(),
+    this.observedMoaCorrection = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RangeSessionsCompanion.insert({
+    required String id,
+    required DateTime occurredAt,
+    required String firearmId,
+    this.ammunitionLotId = const Value.absent(),
+    this.userRecipeId = const Value.absent(),
+    this.distanceM = const Value.absent(),
+    this.conditions = const Value.absent(),
+    required int rounds,
+    this.observedMoaCorrection = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       occurredAt = Value(occurredAt),
+       firearmId = Value(firearmId),
+       rounds = Value(rounds),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<RangeSession> custom({
+    Expression<String>? id,
+    Expression<DateTime>? occurredAt,
+    Expression<String>? firearmId,
+    Expression<String>? ammunitionLotId,
+    Expression<String>? userRecipeId,
+    Expression<double>? distanceM,
+    Expression<String>? conditions,
+    Expression<int>? rounds,
+    Expression<double>? observedMoaCorrection,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (firearmId != null) 'firearm_id': firearmId,
+      if (ammunitionLotId != null) 'ammunition_lot_id': ammunitionLotId,
+      if (userRecipeId != null) 'user_recipe_id': userRecipeId,
+      if (distanceM != null) 'distance_m': distanceM,
+      if (conditions != null) 'conditions': conditions,
+      if (rounds != null) 'rounds': rounds,
+      if (observedMoaCorrection != null)
+        'observed_moa_correction': observedMoaCorrection,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RangeSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? occurredAt,
+    Value<String>? firearmId,
+    Value<String?>? ammunitionLotId,
+    Value<String?>? userRecipeId,
+    Value<double?>? distanceM,
+    Value<String?>? conditions,
+    Value<int>? rounds,
+    Value<double?>? observedMoaCorrection,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return RangeSessionsCompanion(
+      id: id ?? this.id,
+      occurredAt: occurredAt ?? this.occurredAt,
+      firearmId: firearmId ?? this.firearmId,
+      ammunitionLotId: ammunitionLotId ?? this.ammunitionLotId,
+      userRecipeId: userRecipeId ?? this.userRecipeId,
+      distanceM: distanceM ?? this.distanceM,
+      conditions: conditions ?? this.conditions,
+      rounds: rounds ?? this.rounds,
+      observedMoaCorrection:
+          observedMoaCorrection ?? this.observedMoaCorrection,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<DateTime>(occurredAt.value);
+    }
+    if (firearmId.present) {
+      map['firearm_id'] = Variable<String>(firearmId.value);
+    }
+    if (ammunitionLotId.present) {
+      map['ammunition_lot_id'] = Variable<String>(ammunitionLotId.value);
+    }
+    if (userRecipeId.present) {
+      map['user_recipe_id'] = Variable<String>(userRecipeId.value);
+    }
+    if (distanceM.present) {
+      map['distance_m'] = Variable<double>(distanceM.value);
+    }
+    if (conditions.present) {
+      map['conditions'] = Variable<String>(conditions.value);
+    }
+    if (rounds.present) {
+      map['rounds'] = Variable<int>(rounds.value);
+    }
+    if (observedMoaCorrection.present) {
+      map['observed_moa_correction'] = Variable<double>(
+        observedMoaCorrection.value,
+      );
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RangeSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('firearmId: $firearmId, ')
+          ..write('ammunitionLotId: $ammunitionLotId, ')
+          ..write('userRecipeId: $userRecipeId, ')
+          ..write('distanceM: $distanceM, ')
+          ..write('conditions: $conditions, ')
+          ..write('rounds: $rounds, ')
+          ..write('observedMoaCorrection: $observedMoaCorrection, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RangeGroupsTable extends RangeGroups
+    with TableInfo<$RangeGroupsTable, RangeGroup> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RangeGroupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES range_sessions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _groupIndexMeta = const VerificationMeta(
+    'groupIndex',
+  );
+  @override
+  late final GeneratedColumn<int> groupIndex = GeneratedColumn<int>(
+    'group_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shotsMeta = const VerificationMeta('shots');
+  @override
+  late final GeneratedColumn<int> shots = GeneratedColumn<int>(
+    'shots',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeMmMeta = const VerificationMeta('sizeMm');
+  @override
+  late final GeneratedColumn<double> sizeMm = GeneratedColumn<double>(
+    'size_mm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _poiXMmMeta = const VerificationMeta('poiXMm');
+  @override
+  late final GeneratedColumn<double> poiXMm = GeneratedColumn<double>(
+    'poi_x_mm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _poiYMmMeta = const VerificationMeta('poiYMm');
+  @override
+  late final GeneratedColumn<double> poiYMm = GeneratedColumn<double>(
+    'poi_y_mm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    groupIndex,
+    shots,
+    sizeMm,
+    poiXMm,
+    poiYMm,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'range_groups';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RangeGroup> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('group_index')) {
+      context.handle(
+        _groupIndexMeta,
+        groupIndex.isAcceptableOrUnknown(data['group_index']!, _groupIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIndexMeta);
+    }
+    if (data.containsKey('shots')) {
+      context.handle(
+        _shotsMeta,
+        shots.isAcceptableOrUnknown(data['shots']!, _shotsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shotsMeta);
+    }
+    if (data.containsKey('size_mm')) {
+      context.handle(
+        _sizeMmMeta,
+        sizeMm.isAcceptableOrUnknown(data['size_mm']!, _sizeMmMeta),
+      );
+    }
+    if (data.containsKey('poi_x_mm')) {
+      context.handle(
+        _poiXMmMeta,
+        poiXMm.isAcceptableOrUnknown(data['poi_x_mm']!, _poiXMmMeta),
+      );
+    }
+    if (data.containsKey('poi_y_mm')) {
+      context.handle(
+        _poiYMmMeta,
+        poiYMm.isAcceptableOrUnknown(data['poi_y_mm']!, _poiYMmMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RangeGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RangeGroup(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      groupIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}group_index'],
+      )!,
+      shots: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}shots'],
+      )!,
+      sizeMm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}size_mm'],
+      ),
+      poiXMm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}poi_x_mm'],
+      ),
+      poiYMm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}poi_y_mm'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $RangeGroupsTable createAlias(String alias) {
+    return $RangeGroupsTable(attachedDatabase, alias);
+  }
+}
+
+class RangeGroup extends DataClass implements Insertable<RangeGroup> {
+  final String id;
+  final String sessionId;
+  final int groupIndex;
+  final int shots;
+  final double? sizeMm;
+  final double? poiXMm;
+  final double? poiYMm;
+  final String? notes;
+  const RangeGroup({
+    required this.id,
+    required this.sessionId,
+    required this.groupIndex,
+    required this.shots,
+    this.sizeMm,
+    this.poiXMm,
+    this.poiYMm,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['session_id'] = Variable<String>(sessionId);
+    map['group_index'] = Variable<int>(groupIndex);
+    map['shots'] = Variable<int>(shots);
+    if (!nullToAbsent || sizeMm != null) {
+      map['size_mm'] = Variable<double>(sizeMm);
+    }
+    if (!nullToAbsent || poiXMm != null) {
+      map['poi_x_mm'] = Variable<double>(poiXMm);
+    }
+    if (!nullToAbsent || poiYMm != null) {
+      map['poi_y_mm'] = Variable<double>(poiYMm);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  RangeGroupsCompanion toCompanion(bool nullToAbsent) {
+    return RangeGroupsCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      groupIndex: Value(groupIndex),
+      shots: Value(shots),
+      sizeMm: sizeMm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sizeMm),
+      poiXMm: poiXMm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(poiXMm),
+      poiYMm: poiYMm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(poiYMm),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory RangeGroup.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RangeGroup(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      groupIndex: serializer.fromJson<int>(json['groupIndex']),
+      shots: serializer.fromJson<int>(json['shots']),
+      sizeMm: serializer.fromJson<double?>(json['sizeMm']),
+      poiXMm: serializer.fromJson<double?>(json['poiXMm']),
+      poiYMm: serializer.fromJson<double?>(json['poiYMm']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'groupIndex': serializer.toJson<int>(groupIndex),
+      'shots': serializer.toJson<int>(shots),
+      'sizeMm': serializer.toJson<double?>(sizeMm),
+      'poiXMm': serializer.toJson<double?>(poiXMm),
+      'poiYMm': serializer.toJson<double?>(poiYMm),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  RangeGroup copyWith({
+    String? id,
+    String? sessionId,
+    int? groupIndex,
+    int? shots,
+    Value<double?> sizeMm = const Value.absent(),
+    Value<double?> poiXMm = const Value.absent(),
+    Value<double?> poiYMm = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => RangeGroup(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    groupIndex: groupIndex ?? this.groupIndex,
+    shots: shots ?? this.shots,
+    sizeMm: sizeMm.present ? sizeMm.value : this.sizeMm,
+    poiXMm: poiXMm.present ? poiXMm.value : this.poiXMm,
+    poiYMm: poiYMm.present ? poiYMm.value : this.poiYMm,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  RangeGroup copyWithCompanion(RangeGroupsCompanion data) {
+    return RangeGroup(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      groupIndex: data.groupIndex.present
+          ? data.groupIndex.value
+          : this.groupIndex,
+      shots: data.shots.present ? data.shots.value : this.shots,
+      sizeMm: data.sizeMm.present ? data.sizeMm.value : this.sizeMm,
+      poiXMm: data.poiXMm.present ? data.poiXMm.value : this.poiXMm,
+      poiYMm: data.poiYMm.present ? data.poiYMm.value : this.poiYMm,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RangeGroup(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('groupIndex: $groupIndex, ')
+          ..write('shots: $shots, ')
+          ..write('sizeMm: $sizeMm, ')
+          ..write('poiXMm: $poiXMm, ')
+          ..write('poiYMm: $poiYMm, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    groupIndex,
+    shots,
+    sizeMm,
+    poiXMm,
+    poiYMm,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RangeGroup &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.groupIndex == this.groupIndex &&
+          other.shots == this.shots &&
+          other.sizeMm == this.sizeMm &&
+          other.poiXMm == this.poiXMm &&
+          other.poiYMm == this.poiYMm &&
+          other.notes == this.notes);
+}
+
+class RangeGroupsCompanion extends UpdateCompanion<RangeGroup> {
+  final Value<String> id;
+  final Value<String> sessionId;
+  final Value<int> groupIndex;
+  final Value<int> shots;
+  final Value<double?> sizeMm;
+  final Value<double?> poiXMm;
+  final Value<double?> poiYMm;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const RangeGroupsCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.groupIndex = const Value.absent(),
+    this.shots = const Value.absent(),
+    this.sizeMm = const Value.absent(),
+    this.poiXMm = const Value.absent(),
+    this.poiYMm = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RangeGroupsCompanion.insert({
+    required String id,
+    required String sessionId,
+    required int groupIndex,
+    required int shots,
+    this.sizeMm = const Value.absent(),
+    this.poiXMm = const Value.absent(),
+    this.poiYMm = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       sessionId = Value(sessionId),
+       groupIndex = Value(groupIndex),
+       shots = Value(shots);
+  static Insertable<RangeGroup> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<int>? groupIndex,
+    Expression<int>? shots,
+    Expression<double>? sizeMm,
+    Expression<double>? poiXMm,
+    Expression<double>? poiYMm,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (groupIndex != null) 'group_index': groupIndex,
+      if (shots != null) 'shots': shots,
+      if (sizeMm != null) 'size_mm': sizeMm,
+      if (poiXMm != null) 'poi_x_mm': poiXMm,
+      if (poiYMm != null) 'poi_y_mm': poiYMm,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RangeGroupsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? sessionId,
+    Value<int>? groupIndex,
+    Value<int>? shots,
+    Value<double?>? sizeMm,
+    Value<double?>? poiXMm,
+    Value<double?>? poiYMm,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return RangeGroupsCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      groupIndex: groupIndex ?? this.groupIndex,
+      shots: shots ?? this.shots,
+      sizeMm: sizeMm ?? this.sizeMm,
+      poiXMm: poiXMm ?? this.poiXMm,
+      poiYMm: poiYMm ?? this.poiYMm,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (groupIndex.present) {
+      map['group_index'] = Variable<int>(groupIndex.value);
+    }
+    if (shots.present) {
+      map['shots'] = Variable<int>(shots.value);
+    }
+    if (sizeMm.present) {
+      map['size_mm'] = Variable<double>(sizeMm.value);
+    }
+    if (poiXMm.present) {
+      map['poi_x_mm'] = Variable<double>(poiXMm.value);
+    }
+    if (poiYMm.present) {
+      map['poi_y_mm'] = Variable<double>(poiYMm.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RangeGroupsCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('groupIndex: $groupIndex, ')
+          ..write('shots: $shots, ')
+          ..write('sizeMm: $sizeMm, ')
+          ..write('poiXMm: $poiXMm, ')
+          ..write('poiYMm: $poiYMm, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7490,6 +10898,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $AppMetaTable appMeta = $AppMetaTable(this);
+  late final $FirearmsTable firearms = $FirearmsTable(this);
+  late final $FirearmAccessoriesTable firearmAccessories =
+      $FirearmAccessoriesTable(this);
+  late final $MaintenanceRecordsTable maintenanceRecords =
+      $MaintenanceRecordsTable(this);
+  late final $AmmunitionLotsTable ammunitionLots = $AmmunitionLotsTable(this);
+  late final $RangeSessionsTable rangeSessions = $RangeSessionsTable(this);
+  late final $RangeGroupsTable rangeGroups = $RangeGroupsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7510,6 +10926,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     recipeRevisions,
     validationFlags,
     appMeta,
+    firearms,
+    firearmAccessories,
+    maintenanceRecords,
+    ammunitionLots,
+    rangeSessions,
+    rangeGroups,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7529,10 +10951,59 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'load_series',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('user_recipes', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'user_recipes',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('recipe_revisions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'firearms',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('firearm_accessories', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'firearms',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('maintenance_records', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'firearms',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('range_sessions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'ammunition_lots',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('range_sessions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'user_recipes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('range_sessions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'range_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('range_groups', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -10222,6 +13693,24 @@ final class $$LoadSeriesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$UserRecipesTable, List<UserRecipe>>
+  _userRecipesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.userRecipes,
+    aliasName: 'load_series__id__user_recipes__reference_series_id',
+  );
+
+  $$UserRecipesTableProcessedTableManager get userRecipesRefs {
+    final manager = $$UserRecipesTableTableManager($_db, $_db.userRecipes)
+        .filter(
+          (f) => f.referenceSeriesId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_userRecipesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$LoadSeriesTableFilterComposer
@@ -10317,6 +13806,31 @@ class $$LoadSeriesTableFilterComposer
           }) => $$LoadPointsTableFilterComposer(
             $db: $db,
             $table: $db.loadPoints,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userRecipesRefs(
+    Expression<bool> Function($$UserRecipesTableFilterComposer f) f,
+  ) {
+    final $$UserRecipesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userRecipes,
+      getReferencedColumn: (t) => t.referenceSeriesId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRecipesTableFilterComposer(
+            $db: $db,
+            $table: $db.userRecipes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -10492,6 +14006,31 @@ class $$LoadSeriesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> userRecipesRefs<T extends Object>(
+    Expression<T> Function($$UserRecipesTableAnnotationComposer a) f,
+  ) {
+    final $$UserRecipesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userRecipes,
+      getReferencedColumn: (t) => t.referenceSeriesId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRecipesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.userRecipes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$LoadSeriesTableTableManager
@@ -10507,7 +14046,11 @@ class $$LoadSeriesTableTableManager
           $$LoadSeriesTableUpdateCompanionBuilder,
           (LoadSery, $$LoadSeriesTableReferences),
           LoadSery,
-          PrefetchHooks Function({bool sourceId, bool loadPointsRefs})
+          PrefetchHooks Function({
+            bool sourceId,
+            bool loadPointsRefs,
+            bool userRecipesRefs,
+          })
         > {
   $$LoadSeriesTableTableManager(_$AppDatabase db, $LoadSeriesTable table)
     : super(
@@ -10580,68 +14123,97 @@ class $$LoadSeriesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({sourceId = false, loadPointsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (loadPointsRefs) db.loadPoints],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (sourceId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.sourceId,
-                                referencedTable: $$LoadSeriesTableReferences
-                                    ._sourceIdTable(db),
-                                referencedColumn: $$LoadSeriesTableReferences
-                                    ._sourceIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                sourceId = false,
+                loadPointsRefs = false,
+                userRecipesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (loadPointsRefs) db.loadPoints,
+                    if (userRecipesRefs) db.userRecipes,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (sourceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.sourceId,
+                                    referencedTable: $$LoadSeriesTableReferences
+                                        ._sourceIdTable(db),
+                                    referencedColumn:
+                                        $$LoadSeriesTableReferences
+                                            ._sourceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (loadPointsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LoadSery,
+                          $LoadSeriesTable,
+                          LoadPoint,
+                          $LoadPointsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LoadSeriesTableReferences
+                              ._loadPointsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LoadSeriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).loadPointsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'series_id',
+                          typedResults: items,
+                        ),
+                      if (userRecipesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LoadSery,
+                          $LoadSeriesTable,
+                          UserRecipe,
+                          $UserRecipesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LoadSeriesTableReferences
+                              ._userRecipesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LoadSeriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userRecipesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'reference_series_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (loadPointsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      LoadSery,
-                      $LoadSeriesTable,
-                      LoadPoint,
-                      $LoadPointsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$LoadSeriesTableReferences
-                          ._loadPointsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$LoadSeriesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).loadPointsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'series_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -10658,7 +14230,11 @@ typedef $$LoadSeriesTableProcessedTableManager =
       $$LoadSeriesTableUpdateCompanionBuilder,
       (LoadSery, $$LoadSeriesTableReferences),
       LoadSery,
-      PrefetchHooks Function({bool sourceId, bool loadPointsRefs})
+      PrefetchHooks Function({
+        bool sourceId,
+        bool loadPointsRefs,
+        bool userRecipesRefs,
+      })
     >;
 typedef $$LoadPointsTableCreateCompanionBuilder =
     LoadPointsCompanion Function({
@@ -11009,6 +14585,7 @@ typedef $$UserRecipesTableCreateCompanionBuilder =
       Value<String?> powderId,
       Value<String?> primerId,
       Value<String?> caseId,
+      Value<String?> referenceSeriesId,
       Value<double?> coalIn,
       required double chargeGr,
       required String sourceType,
@@ -11028,6 +14605,7 @@ typedef $$UserRecipesTableUpdateCompanionBuilder =
       Value<String?> powderId,
       Value<String?> primerId,
       Value<String?> caseId,
+      Value<String?> referenceSeriesId,
       Value<double?> coalIn,
       Value<double> chargeGr,
       Value<String> sourceType,
@@ -11042,6 +14620,24 @@ typedef $$UserRecipesTableUpdateCompanionBuilder =
 final class $$UserRecipesTableReferences
     extends BaseReferences<_$AppDatabase, $UserRecipesTable, UserRecipe> {
   $$UserRecipesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $LoadSeriesTable _referenceSeriesIdTable(_$AppDatabase db) => db
+      .loadSeries
+      .createAlias('user_recipes__reference_series_id__load_series__id');
+
+  $$LoadSeriesTableProcessedTableManager? get referenceSeriesId {
+    final $_column = $_itemColumn<String>('reference_series_id');
+    if ($_column == null) return null;
+    final manager = $$LoadSeriesTableTableManager(
+      $_db,
+      $_db.loadSeries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_referenceSeriesIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$RecipeRevisionsTable, List<RecipeRevision>>
   _recipeRevisionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -11058,6 +14654,24 @@ final class $$UserRecipesTableReferences
     final cache = $_typedResult.readTableOrNull(
       _recipeRevisionsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RangeSessionsTable, List<RangeSession>>
+  _rangeSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.rangeSessions,
+    aliasName: 'user_recipes__id__range_sessions__user_recipe_id',
+  );
+
+  $$RangeSessionsTableProcessedTableManager get rangeSessionsRefs {
+    final manager = $$RangeSessionsTableTableManager(
+      $_db,
+      $_db.rangeSessions,
+    ).filter((f) => f.userRecipeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_rangeSessionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -11148,6 +14762,29 @@ class $$UserRecipesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  $$LoadSeriesTableFilterComposer get referenceSeriesId {
+    final $$LoadSeriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.referenceSeriesId,
+      referencedTable: $db.loadSeries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoadSeriesTableFilterComposer(
+            $db: $db,
+            $table: $db.loadSeries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<bool> recipeRevisionsRefs(
     Expression<bool> Function($$RecipeRevisionsTableFilterComposer f) f,
   ) {
@@ -11164,6 +14801,31 @@ class $$UserRecipesTableFilterComposer
           }) => $$RecipeRevisionsTableFilterComposer(
             $db: $db,
             $table: $db.recipeRevisions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> rangeSessionsRefs(
+    Expression<bool> Function($$RangeSessionsTableFilterComposer f) f,
+  ) {
+    final $$RangeSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.userRecipeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -11257,6 +14919,29 @@ class $$UserRecipesTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$LoadSeriesTableOrderingComposer get referenceSeriesId {
+    final $$LoadSeriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.referenceSeriesId,
+      referencedTable: $db.loadSeries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoadSeriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.loadSeries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$UserRecipesTableAnnotationComposer
@@ -11319,6 +15004,29 @@ class $$UserRecipesTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
+  $$LoadSeriesTableAnnotationComposer get referenceSeriesId {
+    final $$LoadSeriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.referenceSeriesId,
+      referencedTable: $db.loadSeries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LoadSeriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.loadSeries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> recipeRevisionsRefs<T extends Object>(
     Expression<T> Function($$RecipeRevisionsTableAnnotationComposer a) f,
   ) {
@@ -11343,6 +15051,31 @@ class $$UserRecipesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> rangeSessionsRefs<T extends Object>(
+    Expression<T> Function($$RangeSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$RangeSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.userRecipeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$UserRecipesTableTableManager
@@ -11358,7 +15091,11 @@ class $$UserRecipesTableTableManager
           $$UserRecipesTableUpdateCompanionBuilder,
           (UserRecipe, $$UserRecipesTableReferences),
           UserRecipe,
-          PrefetchHooks Function({bool recipeRevisionsRefs})
+          PrefetchHooks Function({
+            bool referenceSeriesId,
+            bool recipeRevisionsRefs,
+            bool rangeSessionsRefs,
+          })
         > {
   $$UserRecipesTableTableManager(_$AppDatabase db, $UserRecipesTable table)
     : super(
@@ -11380,6 +15117,7 @@ class $$UserRecipesTableTableManager
                 Value<String?> powderId = const Value.absent(),
                 Value<String?> primerId = const Value.absent(),
                 Value<String?> caseId = const Value.absent(),
+                Value<String?> referenceSeriesId = const Value.absent(),
                 Value<double?> coalIn = const Value.absent(),
                 Value<double> chargeGr = const Value.absent(),
                 Value<String> sourceType = const Value.absent(),
@@ -11397,6 +15135,7 @@ class $$UserRecipesTableTableManager
                 powderId: powderId,
                 primerId: primerId,
                 caseId: caseId,
+                referenceSeriesId: referenceSeriesId,
                 coalIn: coalIn,
                 chargeGr: chargeGr,
                 sourceType: sourceType,
@@ -11416,6 +15155,7 @@ class $$UserRecipesTableTableManager
                 Value<String?> powderId = const Value.absent(),
                 Value<String?> primerId = const Value.absent(),
                 Value<String?> caseId = const Value.absent(),
+                Value<String?> referenceSeriesId = const Value.absent(),
                 Value<double?> coalIn = const Value.absent(),
                 required double chargeGr,
                 required String sourceType,
@@ -11433,6 +15173,7 @@ class $$UserRecipesTableTableManager
                 powderId: powderId,
                 primerId: primerId,
                 caseId: caseId,
+                referenceSeriesId: referenceSeriesId,
                 coalIn: coalIn,
                 chargeGr: chargeGr,
                 sourceType: sourceType,
@@ -11451,39 +15192,98 @@ class $$UserRecipesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({recipeRevisionsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (recipeRevisionsRefs) db.recipeRevisions,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (recipeRevisionsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      UserRecipe,
-                      $UserRecipesTable,
-                      RecipeRevision,
-                      $RecipeRevisionsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$UserRecipesTableReferences
-                          ._recipeRevisionsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$UserRecipesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).recipeRevisionsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'recipe_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                referenceSeriesId = false,
+                recipeRevisionsRefs = false,
+                rangeSessionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (recipeRevisionsRefs) db.recipeRevisions,
+                    if (rangeSessionsRefs) db.rangeSessions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (referenceSeriesId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.referenceSeriesId,
+                                    referencedTable:
+                                        $$UserRecipesTableReferences
+                                            ._referenceSeriesIdTable(db),
+                                    referencedColumn:
+                                        $$UserRecipesTableReferences
+                                            ._referenceSeriesIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (recipeRevisionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRecipe,
+                          $UserRecipesTable,
+                          RecipeRevision,
+                          $RecipeRevisionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UserRecipesTableReferences
+                              ._recipeRevisionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UserRecipesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).recipeRevisionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'recipe_id',
+                          typedResults: items,
+                        ),
+                      if (rangeSessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          UserRecipe,
+                          $UserRecipesTable,
+                          RangeSession,
+                          $RangeSessionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UserRecipesTableReferences
+                              ._rangeSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UserRecipesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).rangeSessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'user_recipe_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -11500,7 +15300,11 @@ typedef $$UserRecipesTableProcessedTableManager =
       $$UserRecipesTableUpdateCompanionBuilder,
       (UserRecipe, $$UserRecipesTableReferences),
       UserRecipe,
-      PrefetchHooks Function({bool recipeRevisionsRefs})
+      PrefetchHooks Function({
+        bool referenceSeriesId,
+        bool recipeRevisionsRefs,
+        bool rangeSessionsRefs,
+      })
     >;
 typedef $$RecipeRevisionsTableCreateCompanionBuilder =
     RecipeRevisionsCompanion Function({
@@ -12267,6 +16071,2863 @@ typedef $$AppMetaTableProcessedTableManager =
       AppMetaData,
       PrefetchHooks Function()
     >;
+typedef $$FirearmsTableCreateCompanionBuilder =
+    FirearmsCompanion Function({
+      required String id,
+      required String manufacturer,
+      required String model,
+      required String chambering,
+      Value<int> baseRoundCount,
+      Value<String?> serialNumber,
+      Value<DateTime?> acquiredAt,
+      Value<double?> barrelLengthMm,
+      Value<double?> overallLengthMm,
+      Value<double?> weightG,
+      Value<String?> notes,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$FirearmsTableUpdateCompanionBuilder =
+    FirearmsCompanion Function({
+      Value<String> id,
+      Value<String> manufacturer,
+      Value<String> model,
+      Value<String> chambering,
+      Value<int> baseRoundCount,
+      Value<String?> serialNumber,
+      Value<DateTime?> acquiredAt,
+      Value<double?> barrelLengthMm,
+      Value<double?> overallLengthMm,
+      Value<double?> weightG,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$FirearmsTableReferences
+    extends BaseReferences<_$AppDatabase, $FirearmsTable, Firearm> {
+  $$FirearmsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$FirearmAccessoriesTable, List<FirearmAccessory>>
+  _firearmAccessoriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.firearmAccessories,
+        aliasName: 'firearms__id__firearm_accessories__firearm_id',
+      );
+
+  $$FirearmAccessoriesTableProcessedTableManager get firearmAccessoriesRefs {
+    final manager = $$FirearmAccessoriesTableTableManager(
+      $_db,
+      $_db.firearmAccessories,
+    ).filter((f) => f.firearmId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _firearmAccessoriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MaintenanceRecordsTable, List<MaintenanceRecord>>
+  _maintenanceRecordsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.maintenanceRecords,
+        aliasName: 'firearms__id__maintenance_records__firearm_id',
+      );
+
+  $$MaintenanceRecordsTableProcessedTableManager get maintenanceRecordsRefs {
+    final manager = $$MaintenanceRecordsTableTableManager(
+      $_db,
+      $_db.maintenanceRecords,
+    ).filter((f) => f.firearmId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _maintenanceRecordsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RangeSessionsTable, List<RangeSession>>
+  _rangeSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.rangeSessions,
+    aliasName: 'firearms__id__range_sessions__firearm_id',
+  );
+
+  $$RangeSessionsTableProcessedTableManager get rangeSessionsRefs {
+    final manager = $$RangeSessionsTableTableManager(
+      $_db,
+      $_db.rangeSessions,
+    ).filter((f) => f.firearmId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_rangeSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FirearmsTableFilterComposer
+    extends Composer<_$AppDatabase, $FirearmsTable> {
+  $$FirearmsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chambering => $composableBuilder(
+    column: $table.chambering,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseRoundCount => $composableBuilder(
+    column: $table.baseRoundCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serialNumber => $composableBuilder(
+    column: $table.serialNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get barrelLengthMm => $composableBuilder(
+    column: $table.barrelLengthMm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get overallLengthMm => $composableBuilder(
+    column: $table.overallLengthMm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get weightG => $composableBuilder(
+    column: $table.weightG,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> firearmAccessoriesRefs(
+    Expression<bool> Function($$FirearmAccessoriesTableFilterComposer f) f,
+  ) {
+    final $$FirearmAccessoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.firearmAccessories,
+      getReferencedColumn: (t) => t.firearmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmAccessoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.firearmAccessories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> maintenanceRecordsRefs(
+    Expression<bool> Function($$MaintenanceRecordsTableFilterComposer f) f,
+  ) {
+    final $$MaintenanceRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.maintenanceRecords,
+      getReferencedColumn: (t) => t.firearmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MaintenanceRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.maintenanceRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> rangeSessionsRefs(
+    Expression<bool> Function($$RangeSessionsTableFilterComposer f) f,
+  ) {
+    final $$RangeSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.firearmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FirearmsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FirearmsTable> {
+  $$FirearmsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get model => $composableBuilder(
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chambering => $composableBuilder(
+    column: $table.chambering,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseRoundCount => $composableBuilder(
+    column: $table.baseRoundCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serialNumber => $composableBuilder(
+    column: $table.serialNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get barrelLengthMm => $composableBuilder(
+    column: $table.barrelLengthMm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get overallLengthMm => $composableBuilder(
+    column: $table.overallLengthMm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get weightG => $composableBuilder(
+    column: $table.weightG,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FirearmsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FirearmsTable> {
+  $$FirearmsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get model =>
+      $composableBuilder(column: $table.model, builder: (column) => column);
+
+  GeneratedColumn<String> get chambering => $composableBuilder(
+    column: $table.chambering,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseRoundCount => $composableBuilder(
+    column: $table.baseRoundCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get serialNumber => $composableBuilder(
+    column: $table.serialNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get barrelLengthMm => $composableBuilder(
+    column: $table.barrelLengthMm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get overallLengthMm => $composableBuilder(
+    column: $table.overallLengthMm,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get weightG =>
+      $composableBuilder(column: $table.weightG, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> firearmAccessoriesRefs<T extends Object>(
+    Expression<T> Function($$FirearmAccessoriesTableAnnotationComposer a) f,
+  ) {
+    final $$FirearmAccessoriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.firearmAccessories,
+          getReferencedColumn: (t) => t.firearmId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FirearmAccessoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.firearmAccessories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> maintenanceRecordsRefs<T extends Object>(
+    Expression<T> Function($$MaintenanceRecordsTableAnnotationComposer a) f,
+  ) {
+    final $$MaintenanceRecordsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.maintenanceRecords,
+          getReferencedColumn: (t) => t.firearmId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MaintenanceRecordsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.maintenanceRecords,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> rangeSessionsRefs<T extends Object>(
+    Expression<T> Function($$RangeSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$RangeSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.firearmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FirearmsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FirearmsTable,
+          Firearm,
+          $$FirearmsTableFilterComposer,
+          $$FirearmsTableOrderingComposer,
+          $$FirearmsTableAnnotationComposer,
+          $$FirearmsTableCreateCompanionBuilder,
+          $$FirearmsTableUpdateCompanionBuilder,
+          (Firearm, $$FirearmsTableReferences),
+          Firearm,
+          PrefetchHooks Function({
+            bool firearmAccessoriesRefs,
+            bool maintenanceRecordsRefs,
+            bool rangeSessionsRefs,
+          })
+        > {
+  $$FirearmsTableTableManager(_$AppDatabase db, $FirearmsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FirearmsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FirearmsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FirearmsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> manufacturer = const Value.absent(),
+                Value<String> model = const Value.absent(),
+                Value<String> chambering = const Value.absent(),
+                Value<int> baseRoundCount = const Value.absent(),
+                Value<String?> serialNumber = const Value.absent(),
+                Value<DateTime?> acquiredAt = const Value.absent(),
+                Value<double?> barrelLengthMm = const Value.absent(),
+                Value<double?> overallLengthMm = const Value.absent(),
+                Value<double?> weightG = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FirearmsCompanion(
+                id: id,
+                manufacturer: manufacturer,
+                model: model,
+                chambering: chambering,
+                baseRoundCount: baseRoundCount,
+                serialNumber: serialNumber,
+                acquiredAt: acquiredAt,
+                barrelLengthMm: barrelLengthMm,
+                overallLengthMm: overallLengthMm,
+                weightG: weightG,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String manufacturer,
+                required String model,
+                required String chambering,
+                Value<int> baseRoundCount = const Value.absent(),
+                Value<String?> serialNumber = const Value.absent(),
+                Value<DateTime?> acquiredAt = const Value.absent(),
+                Value<double?> barrelLengthMm = const Value.absent(),
+                Value<double?> overallLengthMm = const Value.absent(),
+                Value<double?> weightG = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => FirearmsCompanion.insert(
+                id: id,
+                manufacturer: manufacturer,
+                model: model,
+                chambering: chambering,
+                baseRoundCount: baseRoundCount,
+                serialNumber: serialNumber,
+                acquiredAt: acquiredAt,
+                barrelLengthMm: barrelLengthMm,
+                overallLengthMm: overallLengthMm,
+                weightG: weightG,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FirearmsTable, Firearm>(table),
+                  $$FirearmsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                firearmAccessoriesRefs = false,
+                maintenanceRecordsRefs = false,
+                rangeSessionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (firearmAccessoriesRefs) db.firearmAccessories,
+                    if (maintenanceRecordsRefs) db.maintenanceRecords,
+                    if (rangeSessionsRefs) db.rangeSessions,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (firearmAccessoriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Firearm,
+                          $FirearmsTable,
+                          FirearmAccessory,
+                          $FirearmAccessoriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FirearmsTableReferences
+                              ._firearmAccessoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FirearmsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).firearmAccessoriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'firearm_id',
+                          typedResults: items,
+                        ),
+                      if (maintenanceRecordsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Firearm,
+                          $FirearmsTable,
+                          MaintenanceRecord,
+                          $MaintenanceRecordsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FirearmsTableReferences
+                              ._maintenanceRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FirearmsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).maintenanceRecordsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'firearm_id',
+                          typedResults: items,
+                        ),
+                      if (rangeSessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Firearm,
+                          $FirearmsTable,
+                          RangeSession,
+                          $RangeSessionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FirearmsTableReferences
+                              ._rangeSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FirearmsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).rangeSessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'firearm_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FirearmsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FirearmsTable,
+      Firearm,
+      $$FirearmsTableFilterComposer,
+      $$FirearmsTableOrderingComposer,
+      $$FirearmsTableAnnotationComposer,
+      $$FirearmsTableCreateCompanionBuilder,
+      $$FirearmsTableUpdateCompanionBuilder,
+      (Firearm, $$FirearmsTableReferences),
+      Firearm,
+      PrefetchHooks Function({
+        bool firearmAccessoriesRefs,
+        bool maintenanceRecordsRefs,
+        bool rangeSessionsRefs,
+      })
+    >;
+typedef $$FirearmAccessoriesTableCreateCompanionBuilder =
+    FirearmAccessoriesCompanion Function({
+      required String id,
+      required String firearmId,
+      required String name,
+      required String category,
+      Value<DateTime?> installedAt,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$FirearmAccessoriesTableUpdateCompanionBuilder =
+    FirearmAccessoriesCompanion Function({
+      Value<String> id,
+      Value<String> firearmId,
+      Value<String> name,
+      Value<String> category,
+      Value<DateTime?> installedAt,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$FirearmAccessoriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FirearmAccessoriesTable,
+          FirearmAccessory
+        > {
+  $$FirearmAccessoriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FirearmsTable _firearmIdTable(_$AppDatabase db) =>
+      db.firearms.createAlias('firearm_accessories__firearm_id__firearms__id');
+
+  $$FirearmsTableProcessedTableManager get firearmId {
+    final $_column = $_itemColumn<String>('firearm_id')!;
+
+    final manager = $$FirearmsTableTableManager(
+      $_db,
+      $_db.firearms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_firearmIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FirearmAccessoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $FirearmAccessoriesTable> {
+  $$FirearmAccessoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get installedAt => $composableBuilder(
+    column: $table.installedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FirearmsTableFilterComposer get firearmId {
+    final $$FirearmsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableFilterComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FirearmAccessoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FirearmAccessoriesTable> {
+  $$FirearmAccessoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get installedAt => $composableBuilder(
+    column: $table.installedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FirearmsTableOrderingComposer get firearmId {
+    final $$FirearmsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableOrderingComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FirearmAccessoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FirearmAccessoriesTable> {
+  $$FirearmAccessoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get installedAt => $composableBuilder(
+    column: $table.installedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$FirearmsTableAnnotationComposer get firearmId {
+    final $$FirearmsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FirearmAccessoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FirearmAccessoriesTable,
+          FirearmAccessory,
+          $$FirearmAccessoriesTableFilterComposer,
+          $$FirearmAccessoriesTableOrderingComposer,
+          $$FirearmAccessoriesTableAnnotationComposer,
+          $$FirearmAccessoriesTableCreateCompanionBuilder,
+          $$FirearmAccessoriesTableUpdateCompanionBuilder,
+          (FirearmAccessory, $$FirearmAccessoriesTableReferences),
+          FirearmAccessory,
+          PrefetchHooks Function({bool firearmId})
+        > {
+  $$FirearmAccessoriesTableTableManager(
+    _$AppDatabase db,
+    $FirearmAccessoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FirearmAccessoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FirearmAccessoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FirearmAccessoriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> firearmId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<DateTime?> installedAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FirearmAccessoriesCompanion(
+                id: id,
+                firearmId: firearmId,
+                name: name,
+                category: category,
+                installedAt: installedAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String firearmId,
+                required String name,
+                required String category,
+                Value<DateTime?> installedAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FirearmAccessoriesCompanion.insert(
+                id: id,
+                firearmId: firearmId,
+                name: name,
+                category: category,
+                installedAt: installedAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FirearmAccessoriesTable, FirearmAccessory>(
+                    table,
+                  ),
+                  $$FirearmAccessoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({firearmId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (firearmId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.firearmId,
+                                referencedTable:
+                                    $$FirearmAccessoriesTableReferences
+                                        ._firearmIdTable(db),
+                                referencedColumn:
+                                    $$FirearmAccessoriesTableReferences
+                                        ._firearmIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FirearmAccessoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FirearmAccessoriesTable,
+      FirearmAccessory,
+      $$FirearmAccessoriesTableFilterComposer,
+      $$FirearmAccessoriesTableOrderingComposer,
+      $$FirearmAccessoriesTableAnnotationComposer,
+      $$FirearmAccessoriesTableCreateCompanionBuilder,
+      $$FirearmAccessoriesTableUpdateCompanionBuilder,
+      (FirearmAccessory, $$FirearmAccessoriesTableReferences),
+      FirearmAccessory,
+      PrefetchHooks Function({bool firearmId})
+    >;
+typedef $$MaintenanceRecordsTableCreateCompanionBuilder =
+    MaintenanceRecordsCompanion Function({
+      required String id,
+      required String firearmId,
+      required DateTime performedAt,
+      required String kind,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$MaintenanceRecordsTableUpdateCompanionBuilder =
+    MaintenanceRecordsCompanion Function({
+      Value<String> id,
+      Value<String> firearmId,
+      Value<DateTime> performedAt,
+      Value<String> kind,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$MaintenanceRecordsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $MaintenanceRecordsTable,
+          MaintenanceRecord
+        > {
+  $$MaintenanceRecordsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FirearmsTable _firearmIdTable(_$AppDatabase db) =>
+      db.firearms.createAlias('maintenance_records__firearm_id__firearms__id');
+
+  $$FirearmsTableProcessedTableManager get firearmId {
+    final $_column = $_itemColumn<String>('firearm_id')!;
+
+    final manager = $$FirearmsTableTableManager(
+      $_db,
+      $_db.firearms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_firearmIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MaintenanceRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $MaintenanceRecordsTable> {
+  $$MaintenanceRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get performedAt => $composableBuilder(
+    column: $table.performedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FirearmsTableFilterComposer get firearmId {
+    final $$FirearmsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableFilterComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MaintenanceRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MaintenanceRecordsTable> {
+  $$MaintenanceRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get performedAt => $composableBuilder(
+    column: $table.performedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FirearmsTableOrderingComposer get firearmId {
+    final $$FirearmsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableOrderingComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MaintenanceRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MaintenanceRecordsTable> {
+  $$MaintenanceRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get performedAt => $composableBuilder(
+    column: $table.performedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$FirearmsTableAnnotationComposer get firearmId {
+    final $$FirearmsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MaintenanceRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MaintenanceRecordsTable,
+          MaintenanceRecord,
+          $$MaintenanceRecordsTableFilterComposer,
+          $$MaintenanceRecordsTableOrderingComposer,
+          $$MaintenanceRecordsTableAnnotationComposer,
+          $$MaintenanceRecordsTableCreateCompanionBuilder,
+          $$MaintenanceRecordsTableUpdateCompanionBuilder,
+          (MaintenanceRecord, $$MaintenanceRecordsTableReferences),
+          MaintenanceRecord,
+          PrefetchHooks Function({bool firearmId})
+        > {
+  $$MaintenanceRecordsTableTableManager(
+    _$AppDatabase db,
+    $MaintenanceRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MaintenanceRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MaintenanceRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MaintenanceRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> firearmId = const Value.absent(),
+                Value<DateTime> performedAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceRecordsCompanion(
+                id: id,
+                firearmId: firearmId,
+                performedAt: performedAt,
+                kind: kind,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String firearmId,
+                required DateTime performedAt,
+                required String kind,
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MaintenanceRecordsCompanion.insert(
+                id: id,
+                firearmId: firearmId,
+                performedAt: performedAt,
+                kind: kind,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MaintenanceRecordsTable, MaintenanceRecord>(
+                    table,
+                  ),
+                  $$MaintenanceRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({firearmId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (firearmId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.firearmId,
+                                referencedTable:
+                                    $$MaintenanceRecordsTableReferences
+                                        ._firearmIdTable(db),
+                                referencedColumn:
+                                    $$MaintenanceRecordsTableReferences
+                                        ._firearmIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MaintenanceRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MaintenanceRecordsTable,
+      MaintenanceRecord,
+      $$MaintenanceRecordsTableFilterComposer,
+      $$MaintenanceRecordsTableOrderingComposer,
+      $$MaintenanceRecordsTableAnnotationComposer,
+      $$MaintenanceRecordsTableCreateCompanionBuilder,
+      $$MaintenanceRecordsTableUpdateCompanionBuilder,
+      (MaintenanceRecord, $$MaintenanceRecordsTableReferences),
+      MaintenanceRecord,
+      PrefetchHooks Function({bool firearmId})
+    >;
+typedef $$AmmunitionLotsTableCreateCompanionBuilder =
+    AmmunitionLotsCompanion Function({
+      required String id,
+      required String cartridge,
+      required String manufacturer,
+      required String product,
+      Value<String?> lotNumber,
+      required int quantity,
+      Value<DateTime?> acquiredAt,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$AmmunitionLotsTableUpdateCompanionBuilder =
+    AmmunitionLotsCompanion Function({
+      Value<String> id,
+      Value<String> cartridge,
+      Value<String> manufacturer,
+      Value<String> product,
+      Value<String?> lotNumber,
+      Value<int> quantity,
+      Value<DateTime?> acquiredAt,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$AmmunitionLotsTableReferences
+    extends BaseReferences<_$AppDatabase, $AmmunitionLotsTable, AmmunitionLot> {
+  $$AmmunitionLotsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$RangeSessionsTable, List<RangeSession>>
+  _rangeSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.rangeSessions,
+    aliasName: 'ammunition_lots__id__range_sessions__ammunition_lot_id',
+  );
+
+  $$RangeSessionsTableProcessedTableManager get rangeSessionsRefs {
+    final manager = $$RangeSessionsTableTableManager($_db, $_db.rangeSessions)
+        .filter(
+          (f) => f.ammunitionLotId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_rangeSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$AmmunitionLotsTableFilterComposer
+    extends Composer<_$AppDatabase, $AmmunitionLotsTable> {
+  $$AmmunitionLotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cartridge => $composableBuilder(
+    column: $table.cartridge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get product => $composableBuilder(
+    column: $table.product,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lotNumber => $composableBuilder(
+    column: $table.lotNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> rangeSessionsRefs(
+    Expression<bool> Function($$RangeSessionsTableFilterComposer f) f,
+  ) {
+    final $$RangeSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.ammunitionLotId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AmmunitionLotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AmmunitionLotsTable> {
+  $$AmmunitionLotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cartridge => $composableBuilder(
+    column: $table.cartridge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get product => $composableBuilder(
+    column: $table.product,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lotNumber => $composableBuilder(
+    column: $table.lotNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AmmunitionLotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AmmunitionLotsTable> {
+  $$AmmunitionLotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get cartridge =>
+      $composableBuilder(column: $table.cartridge, builder: (column) => column);
+
+  GeneratedColumn<String> get manufacturer => $composableBuilder(
+    column: $table.manufacturer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get product =>
+      $composableBuilder(column: $table.product, builder: (column) => column);
+
+  GeneratedColumn<String> get lotNumber =>
+      $composableBuilder(column: $table.lotNumber, builder: (column) => column);
+
+  GeneratedColumn<int> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get acquiredAt => $composableBuilder(
+    column: $table.acquiredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  Expression<T> rangeSessionsRefs<T extends Object>(
+    Expression<T> Function($$RangeSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$RangeSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.ammunitionLotId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AmmunitionLotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AmmunitionLotsTable,
+          AmmunitionLot,
+          $$AmmunitionLotsTableFilterComposer,
+          $$AmmunitionLotsTableOrderingComposer,
+          $$AmmunitionLotsTableAnnotationComposer,
+          $$AmmunitionLotsTableCreateCompanionBuilder,
+          $$AmmunitionLotsTableUpdateCompanionBuilder,
+          (AmmunitionLot, $$AmmunitionLotsTableReferences),
+          AmmunitionLot,
+          PrefetchHooks Function({bool rangeSessionsRefs})
+        > {
+  $$AmmunitionLotsTableTableManager(
+    _$AppDatabase db,
+    $AmmunitionLotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AmmunitionLotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AmmunitionLotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AmmunitionLotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> cartridge = const Value.absent(),
+                Value<String> manufacturer = const Value.absent(),
+                Value<String> product = const Value.absent(),
+                Value<String?> lotNumber = const Value.absent(),
+                Value<int> quantity = const Value.absent(),
+                Value<DateTime?> acquiredAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AmmunitionLotsCompanion(
+                id: id,
+                cartridge: cartridge,
+                manufacturer: manufacturer,
+                product: product,
+                lotNumber: lotNumber,
+                quantity: quantity,
+                acquiredAt: acquiredAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String cartridge,
+                required String manufacturer,
+                required String product,
+                Value<String?> lotNumber = const Value.absent(),
+                required int quantity,
+                Value<DateTime?> acquiredAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AmmunitionLotsCompanion.insert(
+                id: id,
+                cartridge: cartridge,
+                manufacturer: manufacturer,
+                product: product,
+                lotNumber: lotNumber,
+                quantity: quantity,
+                acquiredAt: acquiredAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AmmunitionLotsTable, AmmunitionLot>(table),
+                  $$AmmunitionLotsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({rangeSessionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (rangeSessionsRefs) db.rangeSessions,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (rangeSessionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      AmmunitionLot,
+                      $AmmunitionLotsTable,
+                      RangeSession,
+                      $RangeSessionsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$AmmunitionLotsTableReferences
+                          ._rangeSessionsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$AmmunitionLotsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).rangeSessionsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'ammunition_lot_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AmmunitionLotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AmmunitionLotsTable,
+      AmmunitionLot,
+      $$AmmunitionLotsTableFilterComposer,
+      $$AmmunitionLotsTableOrderingComposer,
+      $$AmmunitionLotsTableAnnotationComposer,
+      $$AmmunitionLotsTableCreateCompanionBuilder,
+      $$AmmunitionLotsTableUpdateCompanionBuilder,
+      (AmmunitionLot, $$AmmunitionLotsTableReferences),
+      AmmunitionLot,
+      PrefetchHooks Function({bool rangeSessionsRefs})
+    >;
+typedef $$RangeSessionsTableCreateCompanionBuilder =
+    RangeSessionsCompanion Function({
+      required String id,
+      required DateTime occurredAt,
+      required String firearmId,
+      Value<String?> ammunitionLotId,
+      Value<String?> userRecipeId,
+      Value<double?> distanceM,
+      Value<String?> conditions,
+      required int rounds,
+      Value<double?> observedMoaCorrection,
+      Value<String?> notes,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$RangeSessionsTableUpdateCompanionBuilder =
+    RangeSessionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> occurredAt,
+      Value<String> firearmId,
+      Value<String?> ammunitionLotId,
+      Value<String?> userRecipeId,
+      Value<double?> distanceM,
+      Value<String?> conditions,
+      Value<int> rounds,
+      Value<double?> observedMoaCorrection,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$RangeSessionsTableReferences
+    extends BaseReferences<_$AppDatabase, $RangeSessionsTable, RangeSession> {
+  $$RangeSessionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FirearmsTable _firearmIdTable(_$AppDatabase db) =>
+      db.firearms.createAlias('range_sessions__firearm_id__firearms__id');
+
+  $$FirearmsTableProcessedTableManager get firearmId {
+    final $_column = $_itemColumn<String>('firearm_id')!;
+
+    final manager = $$FirearmsTableTableManager(
+      $_db,
+      $_db.firearms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_firearmIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $AmmunitionLotsTable _ammunitionLotIdTable(_$AppDatabase db) => db
+      .ammunitionLots
+      .createAlias('range_sessions__ammunition_lot_id__ammunition_lots__id');
+
+  $$AmmunitionLotsTableProcessedTableManager? get ammunitionLotId {
+    final $_column = $_itemColumn<String>('ammunition_lot_id');
+    if ($_column == null) return null;
+    final manager = $$AmmunitionLotsTableTableManager(
+      $_db,
+      $_db.ammunitionLots,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_ammunitionLotIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UserRecipesTable _userRecipeIdTable(_$AppDatabase db) => db
+      .userRecipes
+      .createAlias('range_sessions__user_recipe_id__user_recipes__id');
+
+  $$UserRecipesTableProcessedTableManager? get userRecipeId {
+    final $_column = $_itemColumn<String>('user_recipe_id');
+    if ($_column == null) return null;
+    final manager = $$UserRecipesTableTableManager(
+      $_db,
+      $_db.userRecipes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userRecipeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$RangeGroupsTable, List<RangeGroup>>
+  _rangeGroupsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.rangeGroups,
+    aliasName: 'range_sessions__id__range_groups__session_id',
+  );
+
+  $$RangeGroupsTableProcessedTableManager get rangeGroupsRefs {
+    final manager = $$RangeGroupsTableTableManager(
+      $_db,
+      $_db.rangeGroups,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_rangeGroupsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$RangeSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $RangeSessionsTable> {
+  $$RangeSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conditions => $composableBuilder(
+    column: $table.conditions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rounds => $composableBuilder(
+    column: $table.rounds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get observedMoaCorrection => $composableBuilder(
+    column: $table.observedMoaCorrection,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FirearmsTableFilterComposer get firearmId {
+    final $$FirearmsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableFilterComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$AmmunitionLotsTableFilterComposer get ammunitionLotId {
+    final $$AmmunitionLotsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ammunitionLotId,
+      referencedTable: $db.ammunitionLots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AmmunitionLotsTableFilterComposer(
+            $db: $db,
+            $table: $db.ammunitionLots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UserRecipesTableFilterComposer get userRecipeId {
+    final $$UserRecipesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userRecipeId,
+      referencedTable: $db.userRecipes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRecipesTableFilterComposer(
+            $db: $db,
+            $table: $db.userRecipes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> rangeGroupsRefs(
+    Expression<bool> Function($$RangeGroupsTableFilterComposer f) f,
+  ) {
+    final $$RangeGroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeGroups,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeGroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.rangeGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$RangeSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RangeSessionsTable> {
+  $$RangeSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get distanceM => $composableBuilder(
+    column: $table.distanceM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conditions => $composableBuilder(
+    column: $table.conditions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rounds => $composableBuilder(
+    column: $table.rounds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get observedMoaCorrection => $composableBuilder(
+    column: $table.observedMoaCorrection,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FirearmsTableOrderingComposer get firearmId {
+    final $$FirearmsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableOrderingComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$AmmunitionLotsTableOrderingComposer get ammunitionLotId {
+    final $$AmmunitionLotsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ammunitionLotId,
+      referencedTable: $db.ammunitionLots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AmmunitionLotsTableOrderingComposer(
+            $db: $db,
+            $table: $db.ammunitionLots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UserRecipesTableOrderingComposer get userRecipeId {
+    final $$UserRecipesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userRecipeId,
+      referencedTable: $db.userRecipes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRecipesTableOrderingComposer(
+            $db: $db,
+            $table: $db.userRecipes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RangeSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RangeSessionsTable> {
+  $$RangeSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get distanceM =>
+      $composableBuilder(column: $table.distanceM, builder: (column) => column);
+
+  GeneratedColumn<String> get conditions => $composableBuilder(
+    column: $table.conditions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rounds =>
+      $composableBuilder(column: $table.rounds, builder: (column) => column);
+
+  GeneratedColumn<double> get observedMoaCorrection => $composableBuilder(
+    column: $table.observedMoaCorrection,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$FirearmsTableAnnotationComposer get firearmId {
+    final $$FirearmsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.firearmId,
+      referencedTable: $db.firearms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FirearmsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.firearms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$AmmunitionLotsTableAnnotationComposer get ammunitionLotId {
+    final $$AmmunitionLotsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.ammunitionLotId,
+      referencedTable: $db.ammunitionLots,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AmmunitionLotsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ammunitionLots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UserRecipesTableAnnotationComposer get userRecipeId {
+    final $$UserRecipesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userRecipeId,
+      referencedTable: $db.userRecipes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserRecipesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.userRecipes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> rangeGroupsRefs<T extends Object>(
+    Expression<T> Function($$RangeGroupsTableAnnotationComposer a) f,
+  ) {
+    final $$RangeGroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rangeGroups,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeGroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rangeGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$RangeSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RangeSessionsTable,
+          RangeSession,
+          $$RangeSessionsTableFilterComposer,
+          $$RangeSessionsTableOrderingComposer,
+          $$RangeSessionsTableAnnotationComposer,
+          $$RangeSessionsTableCreateCompanionBuilder,
+          $$RangeSessionsTableUpdateCompanionBuilder,
+          (RangeSession, $$RangeSessionsTableReferences),
+          RangeSession,
+          PrefetchHooks Function({
+            bool firearmId,
+            bool ammunitionLotId,
+            bool userRecipeId,
+            bool rangeGroupsRefs,
+          })
+        > {
+  $$RangeSessionsTableTableManager(_$AppDatabase db, $RangeSessionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RangeSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RangeSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RangeSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> occurredAt = const Value.absent(),
+                Value<String> firearmId = const Value.absent(),
+                Value<String?> ammunitionLotId = const Value.absent(),
+                Value<String?> userRecipeId = const Value.absent(),
+                Value<double?> distanceM = const Value.absent(),
+                Value<String?> conditions = const Value.absent(),
+                Value<int> rounds = const Value.absent(),
+                Value<double?> observedMoaCorrection = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RangeSessionsCompanion(
+                id: id,
+                occurredAt: occurredAt,
+                firearmId: firearmId,
+                ammunitionLotId: ammunitionLotId,
+                userRecipeId: userRecipeId,
+                distanceM: distanceM,
+                conditions: conditions,
+                rounds: rounds,
+                observedMoaCorrection: observedMoaCorrection,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime occurredAt,
+                required String firearmId,
+                Value<String?> ammunitionLotId = const Value.absent(),
+                Value<String?> userRecipeId = const Value.absent(),
+                Value<double?> distanceM = const Value.absent(),
+                Value<String?> conditions = const Value.absent(),
+                required int rounds,
+                Value<double?> observedMoaCorrection = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => RangeSessionsCompanion.insert(
+                id: id,
+                occurredAt: occurredAt,
+                firearmId: firearmId,
+                ammunitionLotId: ammunitionLotId,
+                userRecipeId: userRecipeId,
+                distanceM: distanceM,
+                conditions: conditions,
+                rounds: rounds,
+                observedMoaCorrection: observedMoaCorrection,
+                notes: notes,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RangeSessionsTable, RangeSession>(table),
+                  $$RangeSessionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                firearmId = false,
+                ammunitionLotId = false,
+                userRecipeId = false,
+                rangeGroupsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (rangeGroupsRefs) db.rangeGroups,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (firearmId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.firearmId,
+                                    referencedTable:
+                                        $$RangeSessionsTableReferences
+                                            ._firearmIdTable(db),
+                                    referencedColumn:
+                                        $$RangeSessionsTableReferences
+                                            ._firearmIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (ammunitionLotId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.ammunitionLotId,
+                                    referencedTable:
+                                        $$RangeSessionsTableReferences
+                                            ._ammunitionLotIdTable(db),
+                                    referencedColumn:
+                                        $$RangeSessionsTableReferences
+                                            ._ammunitionLotIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (userRecipeId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.userRecipeId,
+                                    referencedTable:
+                                        $$RangeSessionsTableReferences
+                                            ._userRecipeIdTable(db),
+                                    referencedColumn:
+                                        $$RangeSessionsTableReferences
+                                            ._userRecipeIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (rangeGroupsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          RangeSession,
+                          $RangeSessionsTable,
+                          RangeGroup,
+                          $RangeGroupsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RangeSessionsTableReferences
+                              ._rangeGroupsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RangeSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).rangeGroupsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$RangeSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RangeSessionsTable,
+      RangeSession,
+      $$RangeSessionsTableFilterComposer,
+      $$RangeSessionsTableOrderingComposer,
+      $$RangeSessionsTableAnnotationComposer,
+      $$RangeSessionsTableCreateCompanionBuilder,
+      $$RangeSessionsTableUpdateCompanionBuilder,
+      (RangeSession, $$RangeSessionsTableReferences),
+      RangeSession,
+      PrefetchHooks Function({
+        bool firearmId,
+        bool ammunitionLotId,
+        bool userRecipeId,
+        bool rangeGroupsRefs,
+      })
+    >;
+typedef $$RangeGroupsTableCreateCompanionBuilder =
+    RangeGroupsCompanion Function({
+      required String id,
+      required String sessionId,
+      required int groupIndex,
+      required int shots,
+      Value<double?> sizeMm,
+      Value<double?> poiXMm,
+      Value<double?> poiYMm,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$RangeGroupsTableUpdateCompanionBuilder =
+    RangeGroupsCompanion Function({
+      Value<String> id,
+      Value<String> sessionId,
+      Value<int> groupIndex,
+      Value<int> shots,
+      Value<double?> sizeMm,
+      Value<double?> poiXMm,
+      Value<double?> poiYMm,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$RangeGroupsTableReferences
+    extends BaseReferences<_$AppDatabase, $RangeGroupsTable, RangeGroup> {
+  $$RangeGroupsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RangeSessionsTable _sessionIdTable(_$AppDatabase db) => db
+      .rangeSessions
+      .createAlias('range_groups__session_id__range_sessions__id');
+
+  $$RangeSessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<String>('session_id')!;
+
+    final manager = $$RangeSessionsTableTableManager(
+      $_db,
+      $_db.rangeSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RangeGroupsTableFilterComposer
+    extends Composer<_$AppDatabase, $RangeGroupsTable> {
+  $$RangeGroupsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get shots => $composableBuilder(
+    column: $table.shots,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sizeMm => $composableBuilder(
+    column: $table.sizeMm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get poiXMm => $composableBuilder(
+    column: $table.poiXMm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get poiYMm => $composableBuilder(
+    column: $table.poiYMm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RangeSessionsTableFilterComposer get sessionId {
+    final $$RangeSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RangeGroupsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RangeGroupsTable> {
+  $$RangeGroupsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get shots => $composableBuilder(
+    column: $table.shots,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get sizeMm => $composableBuilder(
+    column: $table.sizeMm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get poiXMm => $composableBuilder(
+    column: $table.poiXMm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get poiYMm => $composableBuilder(
+    column: $table.poiYMm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RangeSessionsTableOrderingComposer get sessionId {
+    final $$RangeSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RangeGroupsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RangeGroupsTable> {
+  $$RangeGroupsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get groupIndex => $composableBuilder(
+    column: $table.groupIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get shots =>
+      $composableBuilder(column: $table.shots, builder: (column) => column);
+
+  GeneratedColumn<double> get sizeMm =>
+      $composableBuilder(column: $table.sizeMm, builder: (column) => column);
+
+  GeneratedColumn<double> get poiXMm =>
+      $composableBuilder(column: $table.poiXMm, builder: (column) => column);
+
+  GeneratedColumn<double> get poiYMm =>
+      $composableBuilder(column: $table.poiYMm, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$RangeSessionsTableAnnotationComposer get sessionId {
+    final $$RangeSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.rangeSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RangeSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rangeSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RangeGroupsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RangeGroupsTable,
+          RangeGroup,
+          $$RangeGroupsTableFilterComposer,
+          $$RangeGroupsTableOrderingComposer,
+          $$RangeGroupsTableAnnotationComposer,
+          $$RangeGroupsTableCreateCompanionBuilder,
+          $$RangeGroupsTableUpdateCompanionBuilder,
+          (RangeGroup, $$RangeGroupsTableReferences),
+          RangeGroup,
+          PrefetchHooks Function({bool sessionId})
+        > {
+  $$RangeGroupsTableTableManager(_$AppDatabase db, $RangeGroupsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RangeGroupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RangeGroupsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RangeGroupsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<int> groupIndex = const Value.absent(),
+                Value<int> shots = const Value.absent(),
+                Value<double?> sizeMm = const Value.absent(),
+                Value<double?> poiXMm = const Value.absent(),
+                Value<double?> poiYMm = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RangeGroupsCompanion(
+                id: id,
+                sessionId: sessionId,
+                groupIndex: groupIndex,
+                shots: shots,
+                sizeMm: sizeMm,
+                poiXMm: poiXMm,
+                poiYMm: poiYMm,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String sessionId,
+                required int groupIndex,
+                required int shots,
+                Value<double?> sizeMm = const Value.absent(),
+                Value<double?> poiXMm = const Value.absent(),
+                Value<double?> poiYMm = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RangeGroupsCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                groupIndex: groupIndex,
+                shots: shots,
+                sizeMm: sizeMm,
+                poiXMm: poiXMm,
+                poiYMm: poiYMm,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RangeGroupsTable, RangeGroup>(table),
+                  $$RangeGroupsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionId,
+                                referencedTable: $$RangeGroupsTableReferences
+                                    ._sessionIdTable(db),
+                                referencedColumn: $$RangeGroupsTableReferences
+                                    ._sessionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RangeGroupsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RangeGroupsTable,
+      RangeGroup,
+      $$RangeGroupsTableFilterComposer,
+      $$RangeGroupsTableOrderingComposer,
+      $$RangeGroupsTableAnnotationComposer,
+      $$RangeGroupsTableCreateCompanionBuilder,
+      $$RangeGroupsTableUpdateCompanionBuilder,
+      (RangeGroup, $$RangeGroupsTableReferences),
+      RangeGroup,
+      PrefetchHooks Function({bool sessionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12301,4 +18962,16 @@ class $AppDatabaseManager {
       $$ValidationFlagsTableTableManager(_db, _db.validationFlags);
   $$AppMetaTableTableManager get appMeta =>
       $$AppMetaTableTableManager(_db, _db.appMeta);
+  $$FirearmsTableTableManager get firearms =>
+      $$FirearmsTableTableManager(_db, _db.firearms);
+  $$FirearmAccessoriesTableTableManager get firearmAccessories =>
+      $$FirearmAccessoriesTableTableManager(_db, _db.firearmAccessories);
+  $$MaintenanceRecordsTableTableManager get maintenanceRecords =>
+      $$MaintenanceRecordsTableTableManager(_db, _db.maintenanceRecords);
+  $$AmmunitionLotsTableTableManager get ammunitionLots =>
+      $$AmmunitionLotsTableTableManager(_db, _db.ammunitionLots);
+  $$RangeSessionsTableTableManager get rangeSessions =>
+      $$RangeSessionsTableTableManager(_db, _db.rangeSessions);
+  $$RangeGroupsTableTableManager get rangeGroups =>
+      $$RangeGroupsTableTableManager(_db, _db.rangeGroups);
 }

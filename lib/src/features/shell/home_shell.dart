@@ -8,7 +8,7 @@ class HomeShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const _titles = ['Armory', 'Catalog', 'Range'];
+  static const _titles = ['Armory', 'Catalog', 'Range', 'Reloading'];
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +68,11 @@ class HomeShell extends StatelessWidget {
             icon: Icon(Icons.gps_fixed_outlined),
             selectedIcon: Icon(Icons.gps_fixed),
             label: 'Range',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.science_outlined),
+            selectedIcon: Icon(Icons.science),
+            label: 'Reloading',
           ),
         ],
       ),

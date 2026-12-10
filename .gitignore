@@ -1,4 +1,5 @@
 # 构建产物
+.tooling/
 app-debug.apk
 *.apk
 firearms-app-build/

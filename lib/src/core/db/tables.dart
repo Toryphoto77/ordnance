@@ -167,6 +167,9 @@ class UserRecipes extends Table {
   TextColumn get powderId => text().nullable()();
   TextColumn get primerId => text().nullable()();
   TextColumn get caseId => text().nullable()();
+  TextColumn get referenceSeriesId => text()
+      .nullable()
+      .references(LoadSeries, #id, onDelete: KeyAction.setNull)();
   RealColumn get coalIn => real().nullable()();
   RealColumn get chargeGr => real()();
   TextColumn get sourceType => text()();
@@ -213,4 +216,100 @@ class AppMeta extends Table {
 
   @override
   Set<Column> get primaryKey => {key};
+}
+
+class Firearms extends Table {
+  TextColumn get id => text()();
+  TextColumn get manufacturer => text()();
+  TextColumn get model => text()();
+  TextColumn get chambering => text()();
+  IntColumn get baseRoundCount => integer().withDefault(const Constant(0))();
+  TextColumn get serialNumber => text().nullable()();
+  DateTimeColumn get acquiredAt => dateTime().nullable()();
+  RealColumn get barrelLengthMm => real().nullable()();
+  RealColumn get overallLengthMm => real().nullable()();
+  RealColumn get weightG => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class FirearmAccessories extends Table {
+  TextColumn get id => text()();
+  TextColumn get firearmId =>
+      text().references(Firearms, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  TextColumn get category => text()();
+  DateTimeColumn get installedAt => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class MaintenanceRecords extends Table {
+  TextColumn get id => text()();
+  TextColumn get firearmId =>
+      text().references(Firearms, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get performedAt => dateTime()();
+  TextColumn get kind => text()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class AmmunitionLots extends Table {
+  TextColumn get id => text()();
+  TextColumn get cartridge => text()();
+  TextColumn get manufacturer => text()();
+  TextColumn get product => text()();
+  TextColumn get lotNumber => text().nullable()();
+  IntColumn get quantity => integer()();
+  DateTimeColumn get acquiredAt => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class RangeSessions extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get firearmId =>
+      text().references(Firearms, #id, onDelete: KeyAction.cascade)();
+  TextColumn get ammunitionLotId => text()
+      .nullable()
+      .references(AmmunitionLots, #id, onDelete: KeyAction.setNull)();
+  TextColumn get userRecipeId => text()
+      .nullable()
+      .references(UserRecipes, #id, onDelete: KeyAction.setNull)();
+  RealColumn get distanceM => real().nullable()();
+  TextColumn get conditions => text().nullable()();
+  IntColumn get rounds => integer()();
+  RealColumn get observedMoaCorrection => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class RangeGroups extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId =>
+      text().references(RangeSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get groupIndex => integer()();
+  IntColumn get shots => integer()();
+  RealColumn get sizeMm => real().nullable()();
+  RealColumn get poiXMm => real().nullable()();
+  RealColumn get poiYMm => real().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
